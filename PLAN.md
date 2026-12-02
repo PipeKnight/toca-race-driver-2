@@ -17,6 +17,7 @@
 - [ ] Save a new personal ghost. Exercise the remaining race rules and verify hardware controls.
 - [ ] Compare the first player's stippled body at the Adria Raceway split-screen finish with the original on PCSX2.
 - [x] Package a portable Windows executable and verify first setup, repeat launch, and in-place launcher replacement with an existing card on the Windows 11 host.
+- [x] Set up the portable executable in an offline Windows 11 Sandbox without development tools and cold-load the existing card using software graphics.
 
 ## Subsequent milestones
 

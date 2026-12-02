@@ -39,4 +39,10 @@ The invalid ISO fixture returned exit code 2. A direct launch with an unprepared
 
 The original executable launched the prepared build with the previously saved '68 Mustang Challenge card. Replacing only the launcher with the build that added `--replay` reused the runner and played the recorded inputs to load the championship. It matched all 332 checkpoints through frame 4,990 on Direct3D 12 and read 147 card pages with zero writes or erases. Both the runner and card kept their original SHA-256 values. The saved challenge showed Road America and Laguna Seca with zero points for both rounds in the reference run. See `local/portable-package-001/before-update.csv`, `local/portable-package-001/after-update.csv`, and `local/portable-package-001/updated-championship-card.log`. [Career result verification](windows-probe.md#finish-a-career-round-and-resume-the-championship)
 
-The tested replacement executable has SHA-256 `09ab390208a5d72c84fab981c494ddb72de05e4b9d5332e3d2b1780b75389c7c`. Both launcher builds used the same reference disc and pinned backend. Clean Windows Sandbox testing remains open.
+The tested replacement executable has SHA-256 `09ab390208a5d72c84fab981c494ddb72de05e4b9d5332e3d2b1780b75389c7c`. Both launcher builds used the same reference disc and pinned backend.
+
+## Clean Windows Sandbox verification
+
+The same executable set up the game from scratch in Windows 11 Sandbox build `26100.9606` with networking and virtual GPU acceleration disabled. The guest found no compiler, CMake, Ninja, or Git on its initial PATH. The launcher verified the offline dependencies, translated 207 game units, and built the runner in about 5 minutes and 18 seconds. It read the ISO through a read-only mapping and created no ISO in setup.
+
+Direct launch with software graphics reached frame 780 without a memory card. A fresh process then loaded the copied '68 Mustang Challenge card, matched 332 checkpoints through frame 4,990, and read 147 card pages without writes or erases. Both the prepared runner and card kept their SHA-256 values across direct launches. The save-load run delivered 99.44 seconds of game sound in 121.11 seconds of wall time with no WASAPI underruns or dropped samples. See `local/windows-sandbox-preview-001/evidence/` for the setup, boot, replay, and checksum logs.
