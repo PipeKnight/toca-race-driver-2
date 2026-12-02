@@ -1,0 +1,14 @@
+/local/
+/.tools/
+/build/
+__pycache__/
+*.[iI][sS][oO]
+*.[cC][hH][dD]
+*.[eE][lL][fF]
+*.[hH][uU][gG]
+*.[pP][sS]2
+*.[mM][cC][dD]
+*.state
+*.inputs
+[sS][lL][eE][sS]_526.38
+[sS][yY][sS][tT][eE][mM].[cC][nN][fF]

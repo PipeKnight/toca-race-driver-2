@@ -1,0 +1,19 @@
+# Project plan
+
+## Initial Windows milestone
+
+- [x] Identify the reference disc by boot executable, region, revision, and checksum.
+- [x] Translate the reference ELF and build the native Windows runner with a pinned upstream release.
+- [x] Boot from the ISO through the title screen and open the profile selector.
+- [x] Create and autosave a profile on a separate memory card. Cold-load it and verify that the card passes the filesystem and ECC checks.
+- [x] Start the opening Hockenheimring event and verify the response to recorded throttle and steering inputs.
+- [ ] Finish an event, save the result, and reload the resulting progress after a full restart. Verify braking, audio, and race timing against the original on PCSX2.
+- [ ] Package a portable Windows executable and verify first setup, repeat launch, and update.
+
+## Subsequent milestones
+
+- [x] Compile the x86-64 Linux runner and verify title-screen startup and cold profile loading under WSL2.
+- [ ] Verify desktop Linux graphics, audio, input, and race saving. Test the AppImage and ready-to-run `.tar.gz` distribution on SteamOS or Bazzite.
+- [ ] Build and verify the macOS runner.
+- Record additional PS2 revisions and languages as separate compatibility targets.
+- Document the PS2 resource layouts, AI profile lookup, and track selection from evidence on the reference disc. Keep RD3 conversion and runtime work in its own repository.
