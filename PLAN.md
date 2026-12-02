@@ -7,7 +7,11 @@
 - [x] Boot from the ISO through the title screen and open the profile selector.
 - [x] Create and autosave a profile on a separate memory card. Cold-load it and verify that the card passes the filesystem and ECC checks.
 - [x] Start the opening Hockenheimring event and verify the response to recorded throttle and steering inputs.
-- [ ] Finish an event, save the result, and reload the resulting progress after a full restart. Verify braking, audio, and race timing against the original on PCSX2.
+- [x] Finish the opening Hockenheimring event. Verify steering, throttle and braking, windowed audio output, the career autosave, and the 2% completion marker after a cold launch.
+- [x] Finish an ordinary race from the starting grid. Verify the Road America classification, a saved replay, and the next championship round after a full restart. Cold-load a copy of the native career card in PCSX2.
+- [ ] Complete both rounds of the first championship across a restart and verify the championship result.
+- [ ] Compare representative race rendering and audio with PCSX2.
+- [ ] Exercise Free Race, Time Trial, local multiplayer, and the applicable race rules. Verify hardware controls and save handling for each supported mode.
 - [ ] Package a portable Windows executable and verify first setup, repeat launch, and update.
 
 ## Subsequent milestones

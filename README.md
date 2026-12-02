@@ -2,7 +2,7 @@
 
 This project uses static recompilation to run the PS2 release of TOCA Race Driver 2 from the player's own disc on a modern computer. The initial reference is the PAL DTM Race Driver 2 disc, `SLES-52638` version `1.02`.
 
-The Windows 11 probe builds with the pinned [ps2-native-recomp v0.0.5 backend](https://github.com/exoteric33/ps2-native-recomp/releases/tag/v0.0.5). It played the startup movies, created and cold-loaded a profile, and entered the opening Hockenheimring event on Direct3D 12 with recorded pad input. See the [Windows build and verification notes](docs/windows-probe.md) and [test plan](PLAN.md).
+The Windows 11 probe builds with the pinned [ps2-native-recomp v0.0.5 backend](https://github.com/exoteric33/ps2-native-recomp/releases/tag/v0.0.5). It completed the opening Hockenheimring event and both laps of the Road America career round on Direct3D 12 with recorded pad input. A cold launch restored the next round at Laguna Seca. The Road America replay also saved and loaded after restart. See the [Windows build and verification notes](docs/windows-probe.md) and [test plan](PLAN.md).
 
 The native x86-64 Linux probe also started and loaded the same profile on Ubuntu 24.04 in WSL2 using the software renderer. See the [Linux build and verification notes](docs/linux-probe.md).
 
