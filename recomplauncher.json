@@ -1,0 +1,103 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "repo": "PipeKnight/toca-race-driver-2",
+  "inputs": [
+    {
+      "id": "game",
+      "label": "Your retail PlayStation 2 disc for TOCA Race Driver 2, DTM Race Driver 2, or V8 Supercars 2.",
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "iso",
+            "chd"
+          ]
+        }
+      ],
+      "check": {
+        "ids": [
+          "SLES-52637",
+          "SLES-52638",
+          "SLES-52639",
+          "SLUS-21039",
+          "SLPM-66498"
+        ]
+      }
+    }
+  ],
+  "start": {
+    "program": [
+      "AppRun",
+      "RaceDriver2Recomp-Windows-x64.exe",
+      "RaceDriver2Recomp.exe"
+    ],
+    "args": [
+      "--disc",
+      "{input:game}",
+      "--data-dir",
+      "{data}",
+      "--setup-dir",
+      "{data}/cache/setup",
+      "--direct"
+    ]
+  },
+  "prepare": {
+    "program": [
+      "AppRun",
+      "RaceDriver2Recomp-Windows-x64.exe",
+      "RaceDriver2Recomp.exe"
+    ],
+    "args": [
+      "--prepare",
+      "--disc",
+      "{input:game}",
+      "--data-dir",
+      "{data}",
+      "--setup-dir",
+      "{data}/cache/setup"
+    ],
+    "label": "Build the native runner from your disc"
+  },
+  "settings": [
+    {
+      "id": "display",
+      "label": "Display mode",
+      "in": "args",
+      "choices": [
+        {
+          "label": "Automatic",
+          "args": []
+        },
+        {
+          "label": "Windowed",
+          "args": [
+            "--windowed"
+          ]
+        },
+        {
+          "label": "Fullscreen",
+          "args": [
+            "--fullscreen"
+          ]
+        }
+      ]
+    }
+  ],
+  "saves": [
+    "{data}/*.ps2",
+    "{data}/keys.ini"
+  ],
+  "folders": {
+    "logs": [
+      { "path": "{data}/logs" }
+    ]
+  },
+  "system": {
+    "windows": { "version": "11" }
+  },
+  "exit_codes": {
+    "2": "Check that you selected a readable retail PlayStation 2 disc for this game.",
+    "3": "The local setup or launch failed. Open the full log for details."
+  }
+}

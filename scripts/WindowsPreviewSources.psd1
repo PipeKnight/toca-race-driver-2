@@ -1,16 +1,26 @@
 @{
-    SetupRevision = 1
+    SetupRevision = 2
+    LinuxName = 'RaceDriver2Recomp'
+    GameTitle = 'TOCA Race Driver 2'
+    GameArchive = 'RD2'
+    GamePrefix = 'rd2'
     Backend = @{
         File = 'ps2-native-recomp-v0.0.5.zip'
         SHA256 = 'CC2C7478463A967A80D058FEAC9359EFCE74683AEE8805E5E8FA4AD1C8C84CD0'
         Directory = 'ps2-native-recomp-0.0.5'
     }
-    Patch = 'ps2-native-recomp-v0.0.5-windows-setup.patch'
-    Disc = @{
-        Size = 4687331328L
-        SHA256 = '98B1B77992F7B091B99129060E35E515903ED91FA5ED68007D51038F8AF43BDC'
-        ElfSHA256 = '64457F06EF5331E2627E14B694607FBED9D455F263A3D9E614B69490AF4B6CEB'
+    Chd = @{
+        File = 'libchdr-v0.3.0.tar.gz'
+        Url = 'https://codeload.github.com/rtissera/libchdr/tar.gz/93d8c239ff0d4e8d7722985992649fce12d2463b'
+        SHA256 = 'F38FB1B3E907C8927271A57AD6E3C02347EAA2D5803F910880B4B3C3021B3657'
+        Directory = 'libchdr-93d8c239ff0d4e8d7722985992649fce12d2463b'
     }
+    Patches = @(
+        'ps2-native-recomp-v0.0.5-dvd-chd.patch'
+        'ps2-native-recomp-v0.0.5-dvd-chd-setup.patch'
+        'ps2-native-recomp-v0.0.5-windows-setup.patch'
+        'ps2-native-recomp-v0.0.5-regional-disc.patch'
+    )
     DependencyArchives = @(
         'busybox-w64u-FRP-6075-g169694ebd.exe'
         'cmake-4.4.4-windows-x86_64.zip'

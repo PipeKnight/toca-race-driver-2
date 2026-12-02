@@ -11,21 +11,22 @@ using System.Windows.Forms;
 
 internal static class RaceDriver2Recomp
 {
-    private const string Version = "0.1.0-preview.1";
+    private const string Version = "0.1.0-preview.2";
     private const string SupportPrefix = "support/";
 
     private const string Usage =
         "Usage: RaceDriver2Recomp.exe [--disc PATH] [--data-dir PATH] [--setup-dir PATH]\n" +
         "                            [--windowed | --fullscreen] [--direct | --setup-only]\n" +
         "                            [--no-save] [--replay PATH] [--frame-limit COUNT]\n\n" +
-        "Run TOCA Race Driver 2 for Windows 11 x64 using your PAL PS2 disc (SLES-52638 v1.02).\n" +
-        "--disc PATH          Reference ISO. Defaults to the last verified path in the data folder.\n" +
+        "Run TOCA Race Driver 2 for Windows 11 x64 using your retail PS2 disc.\n" +
+        "--disc PATH          ISO or DVD CHD. Defaults to the last disc in the data folder.\n" +
         "--data-dir PATH      Saves, settings, caches, and runtime logs. Defaults to the launcher folder.\n" +
         "--setup-dir PATH     Portable toolchain and build files. Defaults to setup under the data folder.\n" +
         "--windowed          Open a window (default).\n" +
         "--fullscreen        Open fullscreen.\n" +
         "--direct            Launch an existing build without running setup.\n" +
-        "--setup-only        Prepare or validate the local build and exit.\n" +
+        "--prepare           Build the local runner and exit (--setup-only also works).\n" +
+        "--inspect-disc      Print the disc's serial, revision and video mode.\n" +
         "--no-save           Run without a memory card.\n" +
         "--replay PATH       Play a native runner controller recording.\n" +
         "--frame-limit COUNT Stop after this many guest frames (0 means no limit).\n" +
@@ -75,12 +76,15 @@ internal static class RaceDriver2Recomp
     private static int Launch(string[] args)
     {
         string disc = null;
-        string data = AppDomain.CurrentDomain.BaseDirectory;
+        string data = Environment.GetEnvironmentVariable("RECOMPLAUNCHER") == "1"
+            ? Environment.GetEnvironmentVariable("RECOMPLAUNCHER_DATA") : null;
+        if (string.IsNullOrEmpty(data)) data = AppDomain.CurrentDomain.BaseDirectory;
         string setup = null;
         string replay = null;
         string display = null;
         bool direct = false;
         bool setupOnly = false;
+        bool inspectDisc = false;
         bool noSave = false;
         uint frameLimit = 0;
 
@@ -99,7 +103,9 @@ internal static class RaceDriver2Recomp
                     display = args[index];
                     break;
                 case "--direct": direct = true; break;
+                case "--prepare":
                 case "--setup-only": setupOnly = true; break;
+                case "--inspect-disc": inspectDisc = true; break;
                 case "--no-save": noSave = true; break;
                 case "--frame-limit":
                     if (++index == args.Length || !uint.TryParse(args[index], NumberStyles.None,
@@ -119,7 +125,7 @@ internal static class RaceDriver2Recomp
             {
                 using (var picker = new OpenFileDialog {
                     Title = "Choose your TOCA Race Driver 2 PS2 disc image",
-                    Filter = "DVD ISO (*.iso)|*.iso",
+                    Filter = "DVD images (*.iso;*.chd)|*.iso;*.chd",
                     CheckFileExists = true,
                     RestoreDirectory = true
                 })
@@ -135,8 +141,10 @@ internal static class RaceDriver2Recomp
         if (replay != null && (setupOnly || !File.Exists(replay)))
             throw new ArgumentException("--replay requires an existing recording and a game launch.");
         if (setup == null) setup = Path.Combine(data, "setup");
-        if (!File.Exists(disc) || !string.Equals(Path.GetExtension(disc), ".iso", StringComparison.OrdinalIgnoreCase))
-            throw new ArgumentException("Provide a readable DVD ISO with --disc.");
+        string extension = Path.GetExtension(disc);
+        if (!File.Exists(disc) || (!string.Equals(extension, ".iso", StringComparison.OrdinalIgnoreCase) &&
+            !string.Equals(extension, ".chd", StringComparison.OrdinalIgnoreCase)))
+            throw new ArgumentException("Provide a readable DVD ISO or CHD with --disc.");
         if (direct && !Directory.Exists(setup))
             throw new IOException("This build is not prepared. Run once without --direct to set up the game.");
 
@@ -147,13 +155,17 @@ internal static class RaceDriver2Recomp
         };
         if (direct) command.Add("-Direct");
         if (setupOnly) command.Add("-SetupOnly");
+        if (inspectDisc) command.Add("-InspectDisc");
         if (noSave) command.Add("-NoSave");
         if (replay != null)
         {
             command.Add("-Replay");
             command.Add(replay);
         }
-        if (display == "--fullscreen") command.Add("-Fullscreen");
+        if (display == "--fullscreen" || (display == null &&
+            Environment.GetEnvironmentVariable("RECOMPLAUNCHER") == "1" &&
+            Environment.GetEnvironmentVariable("RECOMPLAUNCHER_MODE") == "bigpicture"))
+            command.Add("-Fullscreen");
         if (frameLimit != 0)
         {
             command.Add("-FrameLimit");

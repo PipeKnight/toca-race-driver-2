@@ -5,6 +5,7 @@ param(
     [Parameter(Mandatory)][string]$SetupDirectory,
     [switch]$Direct,
     [switch]$SetupOnly,
+    [switch]$InspectDisc,
     [switch]$Fullscreen,
     [switch]$NoSave,
     [string]$Replay,
@@ -14,16 +15,19 @@ param(
 $ErrorActionPreference = 'Stop'
 $sources = Import-PowerShellDataFile -LiteralPath (Join-Path $PSScriptRoot 'WindowsPreviewSources.psd1')
 $setup = [IO.Path]::GetFullPath($SetupDirectory)
-$patch = Join-Path $PSScriptRoot "patches\$($sources.Patch)"
-$patchHash = (Get-FileHash -LiteralPath $patch).Hash.Substring(0, 12).ToLowerInvariant()
+if ($setup.Length -gt [IO.Path]::GetPathRoot($setup).Length) { $setup = $setup.TrimEnd('\') }
+$patches = @($sources.Patches | ForEach-Object { Join-Path $PSScriptRoot "patches\$_" })
+$sha = [Security.Cryptography.SHA256]::Create()
+try {
+    $keys = @($sources.Backend.SHA256, $sources.Chd.SHA256) + @(Get-FileHash -LiteralPath $patches | Select-Object -ExpandProperty Hash)
+    $patchHash = [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::ASCII.GetBytes($keys -join "`n"))).Replace('-', '').Substring(0, 12).ToLowerInvariant()
+} finally {
+    $sha.Dispose()
+}
 $backend = Join-Path $setup "backend-$($sources.SetupRevision)-$patchHash"
-$game = 'rd2-sles-52638'
 $toolchain = Join-Path $setup 'tools'
 $envScript = Join-Path $toolchain 'env.ps1'
 $compiler = Join-Path $toolchain 'llvm-mingw\bin\clang++.exe'
-$runner = Join-Path $backend "build\native-$game\ps2run.exe"
-$sdl = Join-Path (Split-Path -Parent $runner) 'SDL2.dll'
-$marker = Join-Path $backend '.rd2-ready'
 
 function Test-Ready {
     foreach ($path in $marker, $runner, $sdl, $compiler, $envScript) {
@@ -37,12 +41,18 @@ function Install-Backend {
     if ((Get-FileHash -LiteralPath $archive).Hash -ne $sources.Backend.SHA256) {
         throw 'The packaged backend archive checksum does not match.'
     }
+    $chdArchive = Join-Path $PSScriptRoot "sources\$($sources.Chd.File)"
+    if ((Get-FileHash -LiteralPath $chdArchive).Hash -ne $sources.Chd.SHA256) {
+        throw 'The packaged libchdr archive checksum does not match.'
+    }
     $stage = Join-Path $setup ('.extract-' + [Guid]::NewGuid().ToString('N'))
     [void][IO.Directory]::CreateDirectory($stage)
     try {
         Add-Type -AssemblyName System.IO.Compression.FileSystem
         [IO.Compression.ZipFile]::ExtractToDirectory($archive, $stage)
         $stagedSource = Join-Path $stage $sources.Backend.Directory
+        & "$env:SystemRoot\System32\tar.exe" -xf $chdArchive -C $stagedSource
+        if ($LASTEXITCODE -ne 0) { throw 'Could not extract the pinned libchdr archive.' }
         $seedDirectory = Join-Path $setup 'downloads'
         if (Test-Path -LiteralPath $seedDirectory -PathType Container) {
             # The upstream fetchers validate preseeded archives against their pinned hashes.
@@ -63,8 +73,10 @@ function Install-Backend {
             [Environment]::SetEnvironmentVariable($name, $null, 'Process')
         }
         $env:GIT_CEILING_DIRECTORIES = $stage
-        & $git -C $stagedSource apply --no-index -- $patch
-        if ($LASTEXITCODE -ne 0) { throw 'Could not apply the Windows setup patch.' }
+        foreach ($patch in $patches) {
+            & $git -C $stagedSource apply --no-index -- $patch
+            if ($LASTEXITCODE -ne 0) { throw "Could not apply $(Split-Path -Leaf $patch)." }
+        }
         [IO.Directory]::Move($stagedSource, $backend)
     } finally {
         $staging = Get-Item -LiteralPath $stage -Force
@@ -74,7 +86,7 @@ function Install-Backend {
     }
 }
 
-function Build-Runner([string]$DiscPath) {
+function Build-Runner([string]$DiscPath, [string]$Game, [switch]$ReaderOnly) {
     if (!(Test-Path -LiteralPath $compiler -PathType Leaf) -or !(Test-Path -LiteralPath $envScript -PathType Leaf)) {
         $LASTEXITCODE = 0
         & (Join-Path $backend 'scripts\portable.ps1') -Dir $toolchain
@@ -99,22 +111,22 @@ function(compiler_id_detection outvar lang)
         }
     }
 
-    . $envScript -Quiet
+    . $envScript -Quiet -Keep RECOMPLAUNCHER, RECOMPLAUNCHER_MODE, RECOMPLAUNCHER_DATA
     $env:MSYSTEM = 'MINGW64'
     $env:PS2_PORT_DIRECT_ISO = '1'
     $env:PS2_JOBS = [Math]::Min(8, [Environment]::ProcessorCount)
+    $env:CC = (Join-Path $toolchain 'llvm-mingw\bin\clang.exe').Replace('\', '/')
     $env:CXX = $compiler.Replace('\', '/')
+    $env:PS2_LIBCHDR_DIR = (Join-Path $backend $sources.Chd.Directory).Replace('\', '/')
+    $env:PS2_PORT_DVD_READER_ONLY = if ($ReaderOnly) { '1' } else { '0' }
     Push-Location -LiteralPath $backend
     try {
-        & (Join-Path $toolchain 'mingit\usr\bin\bash.exe') scripts/port.sh $game $DiscPath.Replace('\', '/') --native-only --no-explore
+        & (Join-Path $toolchain 'mingit\usr\bin\bash.exe') scripts/port.sh $Game $DiscPath.Replace('\', '/') --native-only --no-explore
         if ($LASTEXITCODE -ne 0) { throw "The recompilation build exited with code $LASTEXITCODE." }
     } finally {
         Pop-Location
     }
-    $elf = Join-Path $backend "games\$game\disc\SLES_526.38"
-    if ((Get-FileHash -LiteralPath $elf).Hash -ne $sources.Disc.ElfSHA256) {
-        throw 'The extracted executable does not match SLES-52638 v1.02.'
-    }
+    if ($ReaderOnly) { return }
     if (!(Test-Path -LiteralPath $runner -PathType Leaf) -or !(Test-Path -LiteralPath $sdl -PathType Leaf)) {
         throw 'The build did not produce both the runner and SDL2.dll.'
     }
@@ -127,43 +139,65 @@ try {
     try {
         $discPath = (Resolve-Path -LiteralPath $Disc).ProviderPath
         $discHandle = [IO.File]::Open($discPath, 'Open', 'Read', 'Read')
-        if ($discHandle.Length -ne $sources.Disc.Size -or
-            (Get-FileHash -InputStream $discHandle -Algorithm SHA256).Hash -ne $sources.Disc.SHA256) {
-            throw 'Expected the reference PAL SLES-52638 v1.02 ISO.'
-        }
     } catch {
         [Console]::Error.WriteLine("Unable to use this disc. $($_.Exception.Message)")
         exit 2
     }
 
+    if ($SetupOnly) { Write-Output 'progress 0.05 Preparing the local tools' }
+    [void][IO.Directory]::CreateDirectory($setup)
+    $lock = [IO.File]::Open((Join-Path $setup '.rd2-setup.lock'), 'OpenOrCreate', 'ReadWrite', 'None')
+    $setupTemp = Join-Path $setup 'temp'
+    [void][IO.Directory]::CreateDirectory($setupTemp)
+    $env:TEMP = $setupTemp
+    $env:TMP = $setupTemp
+    if (!(Test-Path -LiteralPath $backend -PathType Container)) {
+        if ($Direct) { throw 'This build is incomplete. Run once without --direct.' }
+        Install-Backend
+    }
+    if ([IO.Path]::GetExtension($discPath) -ieq '.chd') {
+        $reader = Join-Path $backend 'build\dvd-reader\ps2dvdread.exe'
+        if (!(Test-Path -LiteralPath $reader -PathType Leaf)) {
+            if ($Direct) { throw 'Run --prepare with the DVD CHD before using --direct.' }
+            Build-Runner $discPath 'disc-inspection' -ReaderOnly | Out-Host
+        }
+        $env:PS2_DVD_READER = $reader
+    }
+    $identityJson = & (Join-Path $toolchain 'python\python.exe') -B -I (Join-Path $PSScriptRoot 'Inspect-GameDisc.py') $backend (Join-Path $PSScriptRoot 'recomplauncher.json') RD2 $discPath
+    if ($LASTEXITCODE -ne 0) { exit 2 }
+    if ($InspectDisc) { Write-Output $identityJson; exit 0 }
+
+    $identity = $identityJson | ConvertFrom-Json
+    $game = 'rd2-' + $identity.serial.ToLowerInvariant() + '-' + $identity.elf
+    $runnerDirectory = Join-Path $backend "build\native-$game"
+    $runner = Join-Path $runnerDirectory 'ps2run.exe'
+    $sdl = Join-Path $runnerDirectory 'SDL2.dll'
+    $marker = Join-Path $runnerDirectory '.rd2-ready'
     if (!(Test-Ready)) {
         if ($Direct) { throw 'This build is incomplete. Run once without --direct.' }
-        [void][IO.Directory]::CreateDirectory($setup)
-        $lock = [IO.File]::Open((Join-Path $setup '.rd2-setup.lock'), 'OpenOrCreate', 'ReadWrite', 'None')
-        $setupTemp = Join-Path $setup 'temp'
-        [void][IO.Directory]::CreateDirectory($setupTemp)
-        $env:TEMP = $setupTemp
-        $env:TMP = $setupTemp
-        if (!(Test-Ready)) {
-            if (!(Test-Path -LiteralPath $backend -PathType Container)) { Install-Backend }
-            Build-Runner $discPath
-            Write-Host 'Setup completed.'
-        }
-        $lock.Dispose()
-        $lock = $null
+        if ($SetupOnly) { Write-Output "progress 0.25 Recompiling $($identity.serial) $($identity.version)" }
+        Build-Runner $discPath $game
+        Write-Host 'Setup completed.'
     }
+    $lock.Dispose()
+    $lock = $null
 
     [IO.File]::WriteAllText((Join-Path $DataDirectory 'disc-path.txt'), $discPath)
-    if ($SetupOnly) { exit 0 }
+    if ($SetupOnly) { Write-Output 'progress 1 Ready to play'; exit 0 }
 
     $runtimeTemp = Join-Path $DataDirectory 'temp'
     [void][IO.Directory]::CreateDirectory($runtimeTemp)
     $env:TEMP = $runtimeTemp
     $env:TMP = $runtimeTemp
     $env:PS2_VU_CXX = $compiler
+    $runtimeCache = Join-Path $DataDirectory "cache\runtime\$patchHash\$game"
+    if (!$env:PS2_EE_LIVE) { $env:PS2_EE_LIVE = Join-Path $runtimeCache 'ee' }
+    if (!$env:PS2_VU_LIVE) { $env:PS2_VU_LIVE = Join-Path $runtimeCache 'vu' }
+    if ($env:RECOMPLAUNCHER -eq '1' -and !$env:PS2_RECORD) { $env:PS2_RECORD = '0' }
     $display = if ($Fullscreen) { '--fullscreen' } else { '--window' }
-    $gameArgs = @('--disc', $discPath, '--pal', $display, '--game-dir', $DataDirectory)
-    if (!$NoSave) { $gameArgs += @('--memcard', (Join-Path $DataDirectory 'toca-sles-52638.ps2')) }
+    $gameArgs = @('--disc', $discPath, $display, '--game-dir', $DataDirectory)
+    if ($identity.video -eq 'PAL') { $gameArgs += '--pal' }
+    if (!$NoSave) { $gameArgs += @('--memcard', (Join-Path $DataDirectory "toca-$($identity.serial.ToLowerInvariant()).ps2")) }
     if ($Replay) { $gameArgs += @('--replay', $Replay) }
     if ($FrameLimit) { $gameArgs += @('--frames', [string]$FrameLimit) }
     Push-Location -LiteralPath $DataDirectory

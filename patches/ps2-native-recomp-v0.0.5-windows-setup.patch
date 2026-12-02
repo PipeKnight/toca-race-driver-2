@@ -10,17 +10,6 @@ diff --git a/scripts/port.sh b/scripts/port.sh
  here="$ROOT/scripts"
  
  usage() {
-@@ -86,7 +86,9 @@
- 
- echo "== [1/6] disc"
- iso="$game/disc.iso"
--if [ -e "$iso" ]; then
-+if [ "${PS2_PORT_DIRECT_ISO:-0}" = 1 ]; then
-+  iso="$source_path"
-+elif [ -e "$iso" ]; then
-   echo "already in place"
- else
-   case "${source_path,,}" in
 diff --git a/scripts/setup.sh b/scripts/setup.sh
 --- a/scripts/setup.sh
 +++ b/scripts/setup.sh

@@ -1,0 +1,33 @@
+diff --git a/scripts/port.sh b/scripts/port.sh
+--- a/scripts/port.sh
++++ b/scripts/port.sh
+@@ -105,5 +105,12 @@
+     [ -e "$source_path" ] || [ -e "$game/disc.iso" ] || { echo "$source_path: no such file" >&2; exit 1; }
+     ;;
+ esac
++# An ISO-built runner can also launch a CHD with the same boot executable.
++if [ "$chd" = 0 ] && [ -n "${PS2_LIBCHDR_DIR:-}" ]; then
++  [ -f "$PS2_LIBCHDR_DIR/CMakeLists.txt" ] || { echo "PS2_LIBCHDR_DIR must name the libchdr source directory" >&2; exit 2; }
++  chd_flags=(-DPS2_LIBCHDR_DIR="$(cd "$PS2_LIBCHDR_DIR" && pwd)")
++  if [ "$windows" = 1 ] && [ -z "${CC:-}" ]; then chd_flags+=(-DCMAKE_C_COMPILER="$(command -v clang.exe)"); fi
++fi
++
+ ninja_jobs=
+ if [ -n "${PS2_JOBS:-}" ]; then
+@@ -124,6 +131,7 @@
+   else
+     PS2_DVD_READER="$reader_build/ps2dvdread"
+   fi
+   export PS2_DVD_READER
++  [ "${PS2_PORT_DVD_READER_ONLY:-0}" != 1 ] || exit 0
+   if [ -n "$chd_sha256" ]; then
+     actual=$("${py[@]}" -I "$here/disc.py" sha256 "$source_path") || exit 2
+@@ -137,6 +145,8 @@
+ if [ "$chd" = 1 ]; then
+   if [ "$windows" = 0 ]; then dir=$(cd "$(dirname "$source_path")" && pwd); else dir=$(cd "$(dirname "$source_path")" && pwd -W); fi
+   iso="$dir/$(basename "$source_path")"
++elif [ "${PS2_PORT_DIRECT_ISO:-0}" = 1 ] && [[ "${source_path,,}" == *.iso ]]; then
++  iso="$source_path"
+ elif [ -e "$iso" ]; then
+   echo "already in place"
+ else
