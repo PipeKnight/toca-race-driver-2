@@ -13,7 +13,9 @@
 - [ ] Compare representative race rendering and audio with PCSX2.
 - [ ] Reproduce and isolate the two long Direct3D 12 window presentation calls and their associated audio underruns.
 - [x] Finish a one-lap Free Race, complete a timed lap and cold-load a stored ghost, and verify both controller ports in split-screen.
-- [ ] Complete a split-screen race and save a new personal ghost. Exercise the remaining race rules and verify hardware controls.
+- [x] Complete a split-screen race and verify that both players are classified.
+- [ ] Save a new personal ghost. Exercise the remaining race rules and verify hardware controls.
+- [ ] Compare the first player's stippled body at the Adria Raceway split-screen finish with the original on PCSX2.
 - [ ] Package a portable Windows executable and verify first setup, repeat launch, and update.
 
 ## Subsequent milestones
