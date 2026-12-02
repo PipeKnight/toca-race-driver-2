@@ -4,6 +4,8 @@ This project uses static recompilation to run the PS2 release of TOCA Race Drive
 
 The Windows 11 probe builds with the pinned [ps2-native-recomp v0.0.5 backend](https://github.com/exoteric33/ps2-native-recomp/releases/tag/v0.0.5). It completed the opening Hockenheimring event and both laps of the Road America career round on Direct3D 12 with recorded pad input. A cold launch restored the next round at Laguna Seca. The Road America replay also saved and loaded after restart. See the [Windows build and verification notes](docs/windows-probe.md) and [test plan](PLAN.md).
 
+The Windows preview builder packages setup as one portable executable. [Build and launch the preview](docs/windows-preview.md)
+
 The native x86-64 Linux probe also started and loaded the same profile on Ubuntu 24.04 in WSL2 using the software renderer. See the [Linux build and verification notes](docs/linux-probe.md).
 
 Build outputs, local disc files, game data, saves, and test captures belong under `local/`. The tools read the original disc image from its existing location.

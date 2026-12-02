@@ -16,7 +16,7 @@
 - [x] Complete a split-screen race and verify that both players are classified.
 - [ ] Save a new personal ghost. Exercise the remaining race rules and verify hardware controls.
 - [ ] Compare the first player's stippled body at the Adria Raceway split-screen finish with the original on PCSX2.
-- [ ] Package a portable Windows executable and verify first setup, repeat launch, and update.
+- [x] Package a portable Windows executable and verify first setup, repeat launch, and in-place launcher replacement with an existing card on the Windows 11 host.
 
 ## Subsequent milestones
 
