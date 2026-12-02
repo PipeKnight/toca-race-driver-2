@@ -9,8 +9,9 @@
 - [x] Start the opening Hockenheimring event and verify the response to recorded throttle and steering inputs.
 - [x] Finish the opening Hockenheimring event. Verify steering, throttle and braking, windowed audio output, the career autosave, and the 2% completion marker after a cold launch.
 - [x] Finish an ordinary race from the starting grid. Verify the Road America classification, a saved replay, and the next championship round after a full restart. Cold-load a copy of the native career card in PCSX2.
-- [ ] Complete both rounds of the first championship across a restart and verify the championship result.
+- [x] Complete both rounds of the first championship across a restart and verify the championship result. The restart-points screen retained the zero-point results for Road America and Laguna Seca.
 - [ ] Compare representative race rendering and audio with PCSX2.
+- [ ] Reproduce and isolate the two long Direct3D 12 window presentation calls and their associated audio underruns.
 - [ ] Exercise Free Race, Time Trial, local multiplayer, and the applicable race rules. Verify hardware controls and save handling for each supported mode.
 - [ ] Package a portable Windows executable and verify first setup, repeat launch, and update.
 
