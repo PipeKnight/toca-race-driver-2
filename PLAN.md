@@ -12,7 +12,8 @@
 - [x] Complete both rounds of the first championship across a restart and verify the championship result. The restart-points screen retained the zero-point results for Road America and Laguna Seca.
 - [ ] Compare representative race rendering and audio with PCSX2.
 - [ ] Reproduce and isolate the two long Direct3D 12 window presentation calls and their associated audio underruns.
-- [ ] Exercise Free Race, Time Trial, local multiplayer, and the applicable race rules. Verify hardware controls and save handling for each supported mode.
+- [x] Finish a one-lap Free Race, complete a timed lap and cold-load a stored ghost, and verify both controller ports in split-screen.
+- [ ] Complete a split-screen race and save a new personal ghost. Exercise the remaining race rules and verify hardware controls.
 - [ ] Package a portable Windows executable and verify first setup, repeat launch, and update.
 
 ## Subsequent milestones

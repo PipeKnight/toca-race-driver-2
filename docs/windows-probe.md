@@ -51,6 +51,8 @@ The same Windows build also cold-loaded the championship result with `PS2_GPU_BA
 
 ## Check simulator modes
 
+The Free Race test selected a one-lap DTM event at Hockenheimring, finished with a 21-car field, and opened Race Results. Player 1 was classified 21st, 3:01.24 behind the winner. The game wrote the profile, returned to the simulator menu, and the card passed the filesystem and ECC checks. See `local/free-race-menu-001/`, `local/free-race-hockenheim-001/`, and `local/free-race-results-001/`.
+
 A cold launch with two virtual pads entered local multiplayer, accepted car choices on both ports, and loaded a six-car split-screen race at Hockenheimring. In the first controller check, player 1 reached 28 km/h while player 2 stayed at zero. In the next check, player 2 accelerated to 18 km/h as player 1 slowed to 5 km/h. The card stayed byte-identical. While the cars overlapped, one rear view showed a stippled blend that cleared when the cars separated. A reference comparison and a complete multiplayer race remain open. See `local/split-screen-cold-input-001/control-check.png`.
 
 The Time Trial test created a ghost slot and drove a Hockenheimring lap with the ABT-Audi TT-R. The lap timer restarted at the line. The game wrote the card when ending the session, and a cold launch listed the stored Hockenheimring ghost as the AMG-Mercedes CLK at **1:53.95**. Load Existing Ghost Car restored the ghost and opened the track. The load and playback read 227 pages and wrote zero, preserving the card hash. The slow Audi lap left the reference time in place. Setting and saving a new personal ghost remains open. See `local/time-trial-hockenheim-001/`, `local/time-trial-exit-confirmed-001/`, and `local/cold-time-trial-load-001/`.
