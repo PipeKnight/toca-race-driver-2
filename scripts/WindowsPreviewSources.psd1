@@ -6,6 +6,7 @@
     GamePrefix = 'rd2'
     Backend = @{
         File = 'ps2-native-recomp-v0.0.5.zip'
+        Url = 'https://github.com/exoteric33/ps2-native-recomp/releases/download/v0.0.5/ps2-native-recomp-v0.0.5.zip'
         SHA256 = 'CC2C7478463A967A80D058FEAC9359EFCE74683AEE8805E5E8FA4AD1C8C84CD0'
         Directory = 'ps2-native-recomp-0.0.5'
     }
