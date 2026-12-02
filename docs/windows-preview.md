@@ -1,10 +1,10 @@
 # Portable Windows preview
 
-`RaceDriver2Recomp.exe` runs the PAL PlayStation 2 release `SLES-52638` version `1.02` on Windows 11 x64. Use the reference ISO from your own copy. The launcher checks its size and SHA-256, compiles its executable locally, and keeps reading the ISO at runtime. [Reference disc](windows-probe.md)
+`RaceDriver2Recomp.exe` builds locally from your retail PlayStation 2 ISO or DVD CHD on Windows 11 x64. It identifies the game from the boot serial, archive layout and executable. The reference PAL `SLES-52638` version `1.02` has the documented gameplay coverage. See [retail regions and RecompLauncher packaging](recomplauncher.md).
 
 ## Set up and play
 
-Put the executable in a writable folder and open it. Select the ISO on the first launch. Setup uses the bundled, pinned backend archive and downloads its portable build dependencies. Keep the ISO at the selected path. Later launches reuse both the verified path and the local runner. If the ISO moves, open the executable and select the new path or pass it with `--disc`.
+Put the executable in a writable folder and open it. Select the ISO or DVD CHD on the first launch. Setup uses the bundled, pinned backend archives and downloads its portable build dependencies. Later launches reuse the selected path and matching local runner. If the disc file moves, open the executable and select the new path or pass it with `--disc`.
 
 The launcher's folder holds the memory card `toca-sles-52638.ps2`, controller settings, caches, and logs. A separate `--data-dir` overrides that location. By default, the toolchain and build files go in `setup` under the data directory. Use `--setup-dir` to place them on a drive with more room. Choose a short setup path to leave room for the toolchain's nested directories.
 
@@ -21,10 +21,10 @@ Exit from the game before replacing the launcher. Keep the data and setup direct
 
 ## Build the executable
 
-Pass the pinned upstream ZIP to the package builder on Windows. The builder checks the archive SHA-256 and uses the .NET Framework C# compiler supplied by Windows.
+Pass the pinned upstream ZIP and libchdr source archive to the package builder on Windows. The builder verifies the source archives and uses the .NET Framework C# compiler supplied by Windows.
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\New-WindowsPreview.ps1 -BackendArchive 'C:\Downloads\ps2-native-recomp-v0.0.5.zip'
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\New-WindowsPreview.ps1 -BackendArchive 'C:\Downloads\ps2-native-recomp-v0.0.5.zip' -ChdArchive 'C:\Downloads\libchdr-v0.3.0.tar.gz'
 ```
 
 The default output is `build/windows-preview-x64/RaceDriver2Recomp.exe`. The package contains source and setup resources. The player's ISO and generated runner stay local.
