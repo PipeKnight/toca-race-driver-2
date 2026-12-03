@@ -1,8 +1,10 @@
-# Portable Windows preview
+# Portable Windows release
 
 `RaceDriver2Recomp.exe` builds locally from your retail PlayStation 2 ISO or DVD CHD on Windows 11 x64. It identifies the game from the boot serial, archive layout and executable. The reference PAL `SLES-52638` version `1.02` has the documented gameplay coverage. See [retail regions and RecompLauncher packaging](recomplauncher.md).
 
 ## Set up and play
+
+Use `--fullscreen` for the monitor's desktop resolution, including 2560×1440 and 3840×2160. The optional `--render-scale 1` through `--render-scale 4` controls the internal PS2 rendering scale. `--widescreen` requests 16:9 from the game and preserves that picture format on ultrawide displays, with side bars. Higher scale settings need more GPU resources.
 
 Put the executable in a writable folder and open it. Select the ISO or DVD CHD on the first launch. Setup uses the bundled, pinned backend archives and downloads its portable build dependencies. Later launches reuse the selected path and matching local runner. If the disc file moves, open the executable and select the new path or pass it with `--disc`.
 
