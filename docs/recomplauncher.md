@@ -20,7 +20,7 @@ Keep the Windows download as one portable executable. Run the package build from
     -ChdArchive 'C:\Downloads\libchdr-v0.3.0.tar.gz'
 ```
 
-Upload `RaceDriver2Recomp-Windows-x64.exe` and its `.sha256` file for the Windows preview. Use the staged folder for RecompLauncher's local **Add a build** check. The profile is also embedded as a setup resource. For a bare EXE, request the catalog profile fallback and give the catalog maintainer the exact `recomplauncher.json` from the build. The launcher guide documents reading metadata from the archive, AppImage or catalog. [RecompLauncher developer guide](https://github.com/elripalda/RecompLauncher/blob/main/docs/DEVELOPERS.md#where-the-file-goes)
+Upload `RaceDriver2Recomp-Windows-x64.exe` for direct downloads and `RaceDriver2Recomp-v*-Windows-x64.zip` for RecompLauncher. Publish the corresponding `.sha256` files. The ZIP contains the same portable EXE and `recomplauncher.json` at its root. Use the ZIP as the Windows asset in the catalog and use the staged folder for the local **Add a build** check. A catalog profile fallback remains available for installations from a bare EXE. [RecompLauncher developer guide](https://github.com/elripalda/RecompLauncher/blob/main/docs/DEVELOPERS.md#where-the-file-goes)
 
 ## Native Linux candidates
 
@@ -62,6 +62,8 @@ The Windows candidate built 207 game units from `SLES-52638` v1.02 and booted bo
 The profile passed the RecompLauncher JSON schema. The Linux tarball and AppImage both included byte-for-byte copies of the profile at their roots. In Ubuntu 24.04 under WSLg, the unpacked candidate prepared successfully with `APPIMAGE` unset. Both the ISO and the DVD CHD ran for 180 guest frames with Vulkan software rendering. Switching disc format reused the prepared build. The launcher wrote `keys.ini` under the selected data folder and kept the install tree unchanged.
 
 A separate clean data directory forced the pinned Linux SDK from the release. The unpacked launcher installed the SDK from a seeded package cache and built and ran the reference ISO for 180 frames with software Vulkan. The compiler and player data paths both contained spaces, and the launcher used the SDK compiler throughout. A package with an intentionally incorrect SHA-256 was rejected by the SDK installer.
+
+On Windows, the published ZIP was unpacked and its manifest's prepare and start commands were run against the reference ISO with an existing build cache. Setup returned ready, Play reached 180 guest frames, and the extracted program and manifest kept their original hashes.
 
 The submission artwork is under `local/recomplauncher-store-art/` on the test PC. It contains the 1024×1024 project icon and three unedited 1920×1080 gameplay captures from the Windows candidate. Each PNG is under 8 MB. The captures show DTM traffic at Hockenheim, a trackside replay at Road America, and the DTM car exiting the corner.
 
