@@ -15,17 +15,12 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $sources = Import-PowerShellDataFile -LiteralPath (Join-Path $PSScriptRoot 'WindowsPreviewSources.psd1')
+$backendInfo = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'WindowsBackend.json') -Raw | ConvertFrom-Json
 $setup = [IO.Path]::GetFullPath($SetupDirectory)
 if ($setup.Length -gt [IO.Path]::GetPathRoot($setup).Length) { $setup = $setup.TrimEnd('\') }
 $patches = @($sources.Patches | ForEach-Object { Join-Path $PSScriptRoot "patches\$_" })
-$sha = [Security.Cryptography.SHA256]::Create()
-try {
-    $keys = @($sources.Backend.SHA256, $sources.Chd.SHA256) + @(Get-FileHash -LiteralPath $patches | Select-Object -ExpandProperty Hash)
-    $patchHash = [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::ASCII.GetBytes($keys -join "`n"))).Replace('-', '').Substring(0, 12).ToLowerInvariant()
-} finally {
-    $sha.Dispose()
-}
-$backend = Join-Path $setup "backend-$($sources.SetupRevision)-$patchHash"
+$patchHash = $backendInfo.patch_key
+$backend = Join-Path $setup "backend-$($backendInfo.revision)-$patchHash"
 $toolchain = Join-Path $setup 'tools'
 $envScript = Join-Path $toolchain 'env.ps1'
 $compiler = Join-Path $toolchain 'llvm-mingw\bin\clang++.exe'

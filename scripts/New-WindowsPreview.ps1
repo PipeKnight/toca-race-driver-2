@@ -27,12 +27,14 @@ $destinationPath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPath
 [void][IO.Directory]::CreateDirectory($destinationPath)
 $exeName = if ($CatalogAsset) { 'RaceDriver2Recomp-Windows-x64.exe' } else { 'RaceDriver2Recomp.exe' }
 $exe = Join-Path $destinationPath $exeName
-$stage = Join-Path $destinationPath ('.RaceDriver2Recomp-' + [Guid]::NewGuid().ToString('N'))
-$response = "$stage.rsp"
-$stagedExe = "$stage.exe"
+$stage = [IO.Directory]::CreateDirectory((Join-Path $destinationPath ('.RaceDriver2Recomp-' + [Guid]::NewGuid().ToString('N')))).FullName
+$response = Join-Path $stage 'compiler.rsp'
+$stagedExe = Join-Path $stage $exeName
+$backendInfo = Join-Path $stage 'WindowsBackend.json'
 $resources = [ordered]@{
     'support/Launch-Windows.ps1' = (Join-Path $PSScriptRoot 'Launch-Windows.ps1')
     'support/Inspect-GameDisc.py' = (Join-Path $PSScriptRoot 'Inspect-GameDisc.py')
+    'support/Run-PreparedWindows.py' = (Join-Path $PSScriptRoot 'Run-PreparedWindows.py')
     'support/recomplauncher.json' = (Join-Path $root 'recomplauncher.json')
     'support/WindowsPreviewSources.psd1' = $manifest
     "support/sources/$($sources.Backend.File)" = $archive
@@ -40,12 +42,25 @@ $resources = [ordered]@{
 }
 foreach ($patch in $sources.Patches) { $resources["support/patches/$patch"] = Join-Path $root "patches/$patch" }
 $resources['support/patches/LICENSE'] = Join-Path $root 'patches/LICENSE'
-$options = @('/nologo', '/optimize+', '/target:exe', '/platform:x64', '/reference:System.Windows.Forms.dll', "/out:`"$stagedExe`"")
-foreach ($resource in $resources.GetEnumerator()) {
-    $options += "/resource:`"$($resource.Value)`",$($resource.Key),private"
-}
-$options += '"' + (Join-Path $PSScriptRoot 'RaceDriver2Recomp.cs') + '"'
 try {
+    $keys = @($sources.Backend.SHA256, $sources.Chd.SHA256) + @($sources.Patches | ForEach-Object {
+        (Get-FileHash -LiteralPath $resources["support/patches/$_"]).Hash
+    })
+    $sha = [Security.Cryptography.SHA256]::Create()
+    try {
+        $patchHash = [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::ASCII.GetBytes($keys -join "`n"))).Replace('-', '').Substring(0, 12).ToLowerInvariant()
+    } finally {
+        $sha.Dispose()
+    }
+    $info = [ordered]@{ archive = $sources.GameArchive; prefix = $sources.GamePrefix; revision = $sources.SetupRevision; patch_key = $patchHash }
+    [IO.File]::WriteAllText($backendInfo, ($info | ConvertTo-Json))
+    $resources['support/WindowsBackend.json'] = $backendInfo
+
+    $options = @('/nologo', '/optimize+', '/target:exe', '/platform:x64', '/reference:System.Windows.Forms.dll', "/out:`"$stagedExe`"")
+    foreach ($resource in $resources.GetEnumerator()) {
+        $options += "/resource:`"$($resource.Value)`",$($resource.Key),private"
+    }
+    $options += '"' + (Join-Path $PSScriptRoot 'RaceDriver2Recomp.cs') + '"'
     [IO.File]::WriteAllLines($response, [string[]]$options, [Text.Encoding]::UTF8)
     & $compiler "@$response"
     if ($LASTEXITCODE -ne 0) { throw "Could not build the Windows launcher (exit code $LASTEXITCODE)." }
@@ -57,6 +72,8 @@ try {
 } finally {
     [IO.File]::Delete($response)
     [IO.File]::Delete($stagedExe)
+    [IO.File]::Delete($backendInfo)
+    [IO.Directory]::Delete($stage)
 }
 $profile = Join-Path $destinationPath 'recomplauncher.json'
 Copy-Item -LiteralPath (Join-Path $root 'recomplauncher.json') -Destination $profile -Force
