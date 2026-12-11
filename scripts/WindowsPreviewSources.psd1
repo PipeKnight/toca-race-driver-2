@@ -17,6 +17,8 @@
         Directory = 'libchdr-93d8c239ff0d4e8d7722985992649fce12d2463b'
     }
     Patches = @(
+        'ps2-native-recomp-pad-pressure.patch'
+        'ps2-native-recomp-racing-triggers.patch'
         'ps2-native-recomp-v0.0.5-dvd-chd.patch'
         'ps2-native-recomp-v0.0.5-dvd-chd-setup.patch'
         'ps2-native-recomp-v0.0.5-windows-setup.patch'
