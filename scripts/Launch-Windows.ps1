@@ -169,11 +169,21 @@ try {
     $runner = Join-Path $runnerDirectory 'ps2run.exe'
     $sdl = Join-Path $runnerDirectory 'SDL2.dll'
     $marker = Join-Path $runnerDirectory '.rd2-ready'
+    $runtimeCache = Join-Path $DataDirectory "cache\runtime\$patchHash\$game"
+    $built = $false
     if (!(Test-Ready)) {
         if ($Direct) { throw 'This build is incomplete. Run once without --direct.' }
         if ($SetupOnly) { Write-Output "progress 0.25 Recompiling $($identity.serial) $($identity.version)" }
         Build-Runner $discPath $game
+        $built = $true
         Write-Host 'Setup completed.'
+    }
+    if (($SetupOnly -or $built) -and $identity.serial -eq 'SLES-52638' -and
+        $identity.version -eq '1.02' -and $identity.video -eq 'PAL') {
+        $warmArgs = @('--disc', $discPath, '--runner', $runner, '--compiler', $compiler, '--cache', $runtimeCache)
+        if ($SetupOnly) { $warmArgs += '--progress' }
+        & (Join-Path $toolchain 'python\python.exe') -B -I (Join-Path $PSScriptRoot 'Warm-Hockenheim.py') @warmArgs
+        if ($LASTEXITCODE) { Write-Warning 'Hockenheimring warm-up failed. Live compilation remains available.' }
     }
     $lock.Dispose()
     $lock = $null
@@ -186,7 +196,6 @@ try {
     $env:TEMP = $runtimeTemp
     $env:TMP = $runtimeTemp
     $env:PS2_VU_CXX = $compiler
-    $runtimeCache = Join-Path $DataDirectory "cache\runtime\$patchHash\$game"
     if (!$env:PS2_EE_LIVE) { $env:PS2_EE_LIVE = Join-Path $runtimeCache 'ee' }
     if (!$env:PS2_VU_LIVE) { $env:PS2_VU_LIVE = Join-Path $runtimeCache 'vu' }
     if ($env:RECOMPLAUNCHER -eq '1' -and !$env:PS2_RECORD) { $env:PS2_RECORD = '0' }

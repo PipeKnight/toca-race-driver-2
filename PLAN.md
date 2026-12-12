@@ -12,6 +12,7 @@
 - [x] Complete both rounds of the first championship across a restart and verify the championship result. The restart-points screen retained the zero-point results for Road America and Laguna Seca.
 - [ ] Compare representative race rendering and audio with PCSX2.
 - [ ] Reproduce and isolate the two long Direct3D 12 window presentation calls and their associated audio underruns.
+- [ ] Prototype VU1 warm-up for the opening Hockenheimring race during Windows Easy Setup. Compare race-entry stalls with a cold cache on the same retail disc. See the [cold and repeat measurements](docs/windows-probe.md#hockenheimring-cold-and-repeat-frame-times).
 - [x] Finish a one-lap Free Race, complete a timed lap and cold-load a stored ghost, and verify both controller ports in split-screen.
 - [x] Complete a split-screen race and verify that both players are classified.
 - [ ] Save a new personal ghost. Exercise the remaining race rules and verify hardware controls.

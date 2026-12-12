@@ -13,3 +13,5 @@ Build outputs, local disc files, game data, saves, and test captures belong unde
 ## Controller layout
 
 In RecompLauncher, choose **Controller layout → Racing triggers**, or launch with `--controller-layout racing-triggers`. The right trigger sends pressure to PS2 Cross and the left trigger sends pressure to PS2 Square. The original face buttons still work at full pressure. The game must use Cross and Square for acceleration and braking to use this preset. The classic layout maps the physical triggers to PS2 L2 and R2. With the racing layout, the keyboard can still send L2 and R2. This preset uses analog triggers on SDL-compatible controllers.
+
+On Windows, Easy Setup also prepares VU1 code for the opening Hockenheimring race on the PAL `SLES-52638` 1.02 disc. Setup builds this cache from your disc in a temporary game session. Expect extra time during the first setup.
