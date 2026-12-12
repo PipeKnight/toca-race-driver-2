@@ -74,3 +74,22 @@ A third cold run replayed the original recording with its original guest clock a
 The first windowed launch from the portable package logged a 7.826-second submit-and-present call and one WASAPI underrun at guest frame 5,738. The 10,000-frame run used the RTX 4070, Direct3D 12, and the newly prepared runner. This launch used the combined timing log. See `local/portable-package-001/direct-championship-card.log`.
 
 The portable launcher replayed that run with the same card and guest clock on Direct3D 12 and Vulkan. Both Mailbox runs matched all 666 checkpoints through frame 10,000. On Direct3D 12, queue submission took 102.9 ms near frame 215. At frame 225, `SDL_PollEvent` took 1,057.1 ms and the emulation thread waited 1,082.1 ms for the window thread. That frame logged the only WASAPI underrun, with about 0.89 seconds of silence overall and zero dropped samples. The Vulkan run logged zero underruns, zero drops, and no presentation over the 100 ms reporting threshold. Windows Sandbox ran in the background during both tests. The cause of the multi-second submit-and-present calls remains open. See `local/portable-package-mailbox-profile-001/run.log` and `local/portable-package-vulkan-profile-001/run.log`.
+
+## Windows Easy Setup and Racing triggers on SLES-52638
+
+The local candidate with the SDL2 and wgpu extraction fixes completed Easy Setup from its ZIP in empty tool and player directories. The disc was identified as PAL `SLES-52638` version `1.02`, and the extracted ELF matched the reference above. Direct Play from the same package reached the 180-frame limit in a separate smoke test with saving disabled.
+
+The pinned backend's SDL virtual controller test passed 62 Classic checks and 64 Racing triggers checks through the PS2 pad protocol after correcting the test's quick-menu input. On Hockenheimring, recorded trigger pressure reached 63 and 254 for both Cross and Square. Adding digital Cross during a partial right-trigger press changed the guest pressure to 255. Releasing Cross restored 127, and releasing the trigger cleared the button. The Audi accelerated with the right trigger and slowed with its brake lights on under the left trigger. The test used an SDL virtual controller and a scratch memory card.
+
+## Hockenheimring cold and repeat frame times
+
+The windowed runs used 1× internal resolution, Vulkan on the RTX 4070, and SDL dummy audio. Both started from the same 0% career card, drove the same virtual pad inputs, and reached frame 5,551 with the same final guest cycle count. Frame captures and presentation diagnostics were enabled in both runs.
+
+| Guest frames | Cache | Frame-time p95 | Longest frame | Frames over 100 ms | VU1 interpreter calls |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Race entry, 4250–4785 | Cold | 89.24 ms | 296.72 ms | 11 | 319,990 |
+| Race entry, 4250–4785 | Repeat | 32.73 ms | 66.82 ms | 0 | 27 |
+| On track, 4786–5551 | Cold | 31.27 ms | 63.12 ms | 0 | 109 |
+| On track, 4786–5551 | Repeat | 34.24 ms | 62.57 ms | 0 | 47 |
+
+The repeat loaded 36 compiled vector programs before starting the game. Neither run logged a synchronous EE translation pause. The worst cold frame coincided with 8,433 VU1 interpreter calls at frame 4635. Vulkan also reused its shader cache on the repeat. These results identify VU1 warm-up at race entry as the next setup improvement to test. The on-track interval shows no measured frame-time improvement from warming the cache. See `build/rd2-retail/{cold,repeat}/frames.csv`, `run.log`, and `race.inputs`.
