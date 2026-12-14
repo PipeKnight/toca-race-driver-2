@@ -56,11 +56,11 @@ temporary profile. This test does not measure real hardware latency or force fee
 
 ## Optional force feedback (source builds)
 
-TOCA Race Driver 2 (SLES-52638) recognized the virtual wheel. A 5,130-frame
-Windows run reached the driving tutorial. Four initialization packets arrived.
-None requested nonzero steering torque. A race with pad controls can remain
-silent even when the USB driver is present. The game's wheel selection and
-gameplay feedback still need investigation.
+TOCA Race Driver 2 (SLES-52638) recognized the virtual wheel. A second
+5,130-frame Windows tutorial run changed the steering sample 148 times in
+response to USB polling. All four force commands were zero-level startup
+packets. No further commands arrived. Check which input device the game
+selects at the title screen before investigating the host motor driver.
 
 The normal wheel layout
 still works without USB emulation. No force is sent by default. This is a first
