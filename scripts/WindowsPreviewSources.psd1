@@ -1,5 +1,5 @@
 @{
-    SetupRevision = 2
+    SetupRevision = 3
     LinuxName = 'RaceDriver2Recomp'
     GameTitle = 'TOCA Race Driver 2'
     GameArchive = 'RD2'
@@ -19,6 +19,7 @@
     Patches = @(
         'ps2-native-recomp-pad-pressure.patch'
         'ps2-native-recomp-racing-triggers.patch'
+        'ps2-native-recomp-wheel.patch'
         'ps2-native-recomp-v0.0.5-dvd-chd.patch'
         'ps2-native-recomp-v0.0.5-dvd-chd-setup.patch'
         'ps2-native-recomp-v0.0.5-windows-setup.patch'

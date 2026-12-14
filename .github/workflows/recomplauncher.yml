@@ -56,7 +56,7 @@ jobs:
             }
           }
           $env:GIT_CEILING_DIRECTORIES = $parent
-          $patches = @('ps2-native-recomp-pad-pressure.patch', 'ps2-native-recomp-racing-triggers.patch')
+          $patches = @('ps2-native-recomp-pad-pressure.patch', 'ps2-native-recomp-racing-triggers.patch', 'ps2-native-recomp-wheel.patch')
           if ($env:RUNNER_OS -eq 'Windows') {
             $patches = (Import-PowerShellDataFile scripts/WindowsPreviewSources.psd1).Patches
           }

@@ -10,6 +10,12 @@ The native x86-64 Linux probe also started and loaded the same profile on Ubuntu
 
 Build outputs, local disc files, game data, saves, and test captures belong under `local/`. The tools read the original disc image from its existing location.
 
+## Steering wheel and pedals
+
+Choose **Wheel and pedals** under Controller layout or launch with
+`--controller-layout wheel`. Press **F6** in windowed mode and follow the title bar.
+See the [calibration guide](docs/wheel.md) for separate USB pedals, shared axes and testing.
+
 ## Controller layout
 
 In RecompLauncher, choose **Controller layout → Racing triggers**, or launch with `--controller-layout racing-triggers`. The right trigger sends pressure to PS2 Cross and the left trigger sends pressure to PS2 Square. The original face buttons still work at full pressure. The game must use Cross and Square for acceleration and braking to use this preset. The classic layout maps the physical triggers to PS2 L2 and R2. With the racing layout, the keyboard can still send L2 and R2. This preset uses analog triggers on SDL-compatible controllers.
