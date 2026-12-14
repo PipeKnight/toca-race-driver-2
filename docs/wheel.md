@@ -56,14 +56,21 @@ temporary profile. This test does not measure real hardware latency or force fee
 
 ## Optional force feedback (source builds)
 
-TOCA Race Driver 2 (SLES-52638) recognized the virtual wheel. A second
-5,130-frame Windows tutorial run changed the steering sample 148 times in
-response to USB polling. All four force commands were zero-level startup
-packets. No further commands arrived. Check which input device the game
-selects at the title screen before investigating the host motor driver.
+TOCA Race Driver 2 (SLES-52638) selects the device used at the title
+screen. The pad-only menu sequence produced four startup packets and
+no driving forces. Starting with the mapped wheel buttons produced 200
+post-start packets in 5,325 frames, with levels from -69 to +118. A second test
+with earlier braking recorded 117 packets in 5,080 frames and slowed
+from 120 to 70 km/h before reaching the barrier.
 
-The normal wheel layout
-still works without USB emulation. No force is sent by default. This is a first
+**Use the wheel to start the game.** Map Start and Cross in F6. Confirm
+the title screen with Start on the wheel, then use its first directional
+hat and Cross for the profile and tutorial. Keyboard directional keys can
+substitute for the hat. Pressing a pedal does not confirm a menu. If the
+game selected the pad, restart and use only the wheel for confirmation.
+To use the pad layout again, remove the FFB setting and restart.
+
+The normal wheel layout still works without USB emulation. No force is sent by default. This is a first
 implementation for physical testing. I have not verified direction or strength on a
 real wheel base.
 
@@ -100,8 +107,9 @@ Keep this setting local to the game session.
 
 ### What the game controls
 
-The pad path stays active for driving and menus. The USB device also receives steering
-and pedal positions. The IOP processes the game's own USB transfer lists and decodes
+In USB mode the calibrated wheel uses its own steering, pedals, paddles,
+Start, Cross, Circle and hat report. It does not duplicate pedal presses
+on the pad. Keyboard and gamepad input remain separate. The IOP processes the game's own USB transfer lists and decodes
 the signed level of constant and variable Logitech forces, including slot play and
 stop commands. The SDL host sends a short constant effect only to the calibrated
 steering device. Separate pedals cannot be selected as the force target by pedal
@@ -129,3 +137,13 @@ clang++ -std=c++20 "-I$b/runtime/include" "-I$b/runtime/src/iop" scripts/Test-Wh
 clang++ -std=c++20 "-I$b/runtime/include" "-I$b/host" "-I$b/third_party/sdl2/include/SDL2" scripts/Test-WheelMotor.cpp -o local/test-motor.exe
 .\local\test-motor.exe
 ```
+
+### Scope of the virtual tests
+
+The Windows QA runner attached a virtual SDL2 steering device and a separate
+two-axis pedal device inside the test process. The test supplied calibration,
+substituted focus for the hidden window and used trace mode. No system
+wheel driver was installed and the host motor stayed off. The signed levels
+are game commands, not physical torque or a vendor compatibility rating.
+A physical test must confirm discovery, calibration, direction, force level,
+loss of focus and reconnect behavior on the actual driver.
