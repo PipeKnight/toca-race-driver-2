@@ -24,6 +24,8 @@
         'ps2-native-recomp-wheel3-toca.patch'
         'ps2-native-recomp-display.patch'
         'ps2-native-recomp-z-audio-stall.patch'
+        'ps2-native-recomp-z-card-write.patch'
+        'ps2-native-recomp-z-picture-filters.patch'
         'ps2-native-recomp-toca-auto-scale.patch'
         'ps2-native-recomp-v0.0.5-dvd-chd.patch'
         'ps2-native-recomp-v0.0.5-dvd-chd-setup.patch'
