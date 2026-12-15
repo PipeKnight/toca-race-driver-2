@@ -25,6 +25,20 @@ $toolchain = Join-Path $setup 'tools'
 $envScript = Join-Path $toolchain 'env.ps1'
 $compiler = Join-Path $toolchain 'llvm-mingw\bin\clang++.exe'
 
+function Set-RaceDriver2AutoScale([string]$Cache) {
+    # Match the direct Python launcher. Only the current disc can request a fallback.
+    $env:PS2_AUTO_SCALE_MARKER = $null
+    if ($env:PS2_AUTO_SCALE -ne '1') { return }
+    [void][IO.Directory]::CreateDirectory($Cache)
+    $marker = Join-Path $Cache '.auto-native'
+    if (Test-Path -LiteralPath $marker -PathType Leaf) {
+        $env:PS2_SCALE = '1'
+    } else {
+        $env:PS2_SCALE = '2'
+        $env:PS2_AUTO_SCALE_MARKER = $marker
+    }
+}
+
 function Test-Ready {
     foreach ($path in $marker, $runner, $sdl, $compiler, $envScript) {
         if (!(Test-Path -LiteralPath $path -PathType Leaf)) { return $false }
@@ -107,7 +121,7 @@ function(compiler_id_detection outvar lang)
         }
     }
 
-    . $envScript -Quiet -Keep RECOMPLAUNCHER, RECOMPLAUNCHER_MODE, RECOMPLAUNCHER_DATA, PS2_SCALE, PS2_WINDOW_SIZE, PS2_GPU_BACKEND, PS2_PAD_PROFILE, PS2_WHEEL_FFB, PS2_WHEEL_FFB_INVERT
+    . $envScript -Quiet -Keep RECOMPLAUNCHER, RECOMPLAUNCHER_MODE, RECOMPLAUNCHER_DATA, PS2_SCALE, PS2_AUTO_SCALE, PS2_WINDOW_SIZE, PS2_GPU_BACKEND, PS2_PAD_PROFILE, PS2_WHEEL_FFB, PS2_WHEEL_FFB_INVERT
     $env:MSYSTEM = 'MINGW64'
     $env:PS2_PORT_DIRECT_ISO = '1'
     $env:PS2_JOBS = [Math]::Min(8, [Environment]::ProcessorCount)
@@ -195,6 +209,7 @@ try {
     [void][IO.Directory]::CreateDirectory($runtimeTemp)
     $env:TEMP = $runtimeTemp
     $env:TMP = $runtimeTemp
+    Set-RaceDriver2AutoScale $runtimeCache
     $env:PS2_VU_CXX = $compiler
     if (!$env:PS2_EE_LIVE) { $env:PS2_EE_LIVE = Join-Path $runtimeCache 'ee' }
     if (!$env:PS2_VU_LIVE) { $env:PS2_VU_LIVE = Join-Path $runtimeCache 'vu' }
