@@ -19,7 +19,7 @@ using System.Windows.Forms;
 
 internal static class RaceDriver2Recomp
 {
-    internal const string Version = "1.0.3";
+    internal const string Version = "1.0.4";
     private const string SupportPrefix = "support/";
 
     private const string Usage =
@@ -33,6 +33,7 @@ internal static class RaceDriver2Recomp
         "--windowed          Open a window (default).\n" +
         "--fullscreen        Open fullscreen.\n" +
         "--widescreen        Request 16:9 output while preserving its aspect ratio.\n" +
+        "--window-size WxH    Set the output window independently of render scale.\n" +
         "--render-scale N    Set internal resolution to 1x, 2x, 3x, or 4x.\n" +
         "--controller-layout L  Use classic, racing-triggers or wheel.\n" +
         "--direct            Launch an existing build without running setup.\n" +
@@ -94,6 +95,7 @@ internal static class RaceDriver2Recomp
         string replay = null;
         string display = null;
         string renderScale = null;
+        string windowSize = null;
         string controllerLayout = null;
         bool widescreen = false;
         bool direct = false;
@@ -122,6 +124,17 @@ internal static class RaceDriver2Recomp
                     if (++index == args.Length || (args[index] != "classic" && args[index] != "racing-triggers" && args[index] != "wheel"))
                         throw new ArgumentException("Controller layout must be classic, racing-triggers or wheel.");
                     controllerLayout = args[index];
+                    break;
+                case "--window-size":
+                    if (++index == args.Length)
+                        throw new ArgumentException("--window-size requires WIDTHxHEIGHT.");
+                    string[] parts = args[index].Split('x');
+                    int width, height;
+                    if (parts.Length != 2 || !Int32.TryParse(parts[0], out width) ||
+                        !Int32.TryParse(parts[1], out height) ||
+                        width < 320 || width > 7680 || height < 240 || height > 4320)
+                        throw new ArgumentException("Window size must be between 320x240 and 7680x4320.");
+                    windowSize = width + "x" + height;
                     break;
                 case "--render-scale":
                     if (++index == args.Length || args[index].Length != 1 || args[index][0] < '1' || args[index][0] > '4')
@@ -187,7 +200,7 @@ internal static class RaceDriver2Recomp
         else
         {
             program = Path.Combine(powershellHome, "powershell.exe");
-            command.AddRange(new[] { "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
+            command.AddRange(new[] { "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "RemoteSigned",
                 "-File", Path.Combine(support, "Launch-Windows.ps1") });
         }
         command.AddRange(new[] { "-Disc", disc, "-DataDirectory", data, "-SetupDirectory", setup });
@@ -212,6 +225,7 @@ internal static class RaceDriver2Recomp
 
         var startInfo = new ProcessStartInfo(program, string.Join(" ", command.ConvertAll(Quote))) { UseShellExecute = false };
         if (!direct) startInfo.EnvironmentVariables["PSModulePath"] = Path.Combine(powershellHome, "Modules");
+        if (windowSize != null) startInfo.EnvironmentVariables["PS2_WINDOW_SIZE"] = windowSize;
         if (renderScale != null) startInfo.EnvironmentVariables["PS2_SCALE"] = renderScale;
         if (controllerLayout != null) startInfo.EnvironmentVariables["PS2_PAD_PROFILE"] = controllerLayout;
         using (var discHandle = direct ? File.Open(disc, FileMode.Open, FileAccess.Read, FileShare.Read) : null)

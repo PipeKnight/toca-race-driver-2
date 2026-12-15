@@ -1,5 +1,9 @@
 # TOCA Race Driver 2 PS2 recompilation
 
+## Changes in v1.0.4
+
+Setup checks the cached libraries again after a failed repair, including empty files. A manual graphics backend choice also applies to the preparation run. Choose **Wheel and pedals** in the controller layout and press F6 to calibrate. To choose a window size independently of internal resolution, try `--window-size 2560x1440` or `--window-size 3440x1440`. The original aspect ratio is preserved on ultrawide monitors. Prepare once after upgrading to rebuild the local runner. Windows setup uses RemoteSigned and respects system policy. Motor output remains off by default. Virtual input and command tracing do not verify physical feedback.
+
 This project uses static recompilation to run the PS2 release of TOCA Race Driver 2 from the player's own disc on a modern computer. The initial reference is the PAL DTM Race Driver 2 disc, `SLES-52638` version `1.02`.
 
 The Windows 11 probe builds with the pinned [ps2-native-recomp v0.0.5 backend](https://github.com/exoteric33/ps2-native-recomp/releases/tag/v0.0.5). It completed the opening Hockenheimring event and both laps of the Road America career round on Direct3D 12 with recorded pad input. A cold launch restored the next round at Laguna Seca. The Road America replay also saved and loaded after restart. See the [Windows build and verification notes](docs/windows-probe.md) and [test plan](PLAN.md).

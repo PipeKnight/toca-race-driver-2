@@ -42,9 +42,10 @@ def warm(args):
             recorded = marker.read_text(encoding="ascii").splitlines()
         except UnicodeError:
             recorded = []
-        if recorded and all(LIBRARY_NAME.fullmatch(name) and (vu / name).is_file()
+        if recorded and all(LIBRARY_NAME.fullmatch(name) and (vu / name).is_file() and (vu / name).stat().st_size > 0
                             for name in recorded):
             return
+        marker.unlink(missing_ok=True)
 
     if args.progress:
         print("progress 0.90 Preparing Hockenheimring VU1 code", flush=True)
@@ -54,7 +55,7 @@ def warm(args):
         work = Path(directory)
         staging = work / "vu"
         env = {key: value for key, value in os.environ.items()
-               if not key.upper().startswith(("PS2_", "SDL_")) or key.upper() == "PS2_DVD_READER"}
+               if not key.upper().startswith(("PS2_", "SDL_")) or key.upper() in ("PS2_DVD_READER", "PS2_GPU_BACKEND")}
         env.update(PS2_VU_CXX=str(args.compiler), PS2_VU_LIVE=str(staging),
                    PS2_VU_LIVE_DRAIN="1", PS2_EE_LIVE="0", TEMP=directory, TMP=directory)
 
@@ -75,14 +76,14 @@ def warm(args):
         libraries = sorted(file for file in staging.glob("*.dll") if LIBRARY_NAME.fullmatch(file.name))
         output = log.read_text(encoding="utf-8", errors="replace")
         # Menu draws do not use GIF path 1 in the verified setup route.
-        if (not libraries or f"stopped after {FRAME_LIMIT} frames" not in output
+        if (not libraries or any(not item.stat().st_size for item in libraries) or f"stopped after {FRAME_LIMIT} frames" not in output
                 or not re.search(r"^\[gif\] path 1 tags: packed [1-9]", output, re.MULTILINE)):
             raise OSError("The setup run did not reach the race and produce a VU1 cache.")
 
         vu.mkdir(exist_ok=True)
         for file in libraries:
             target = vu / file.name
-            if not target.is_file():
+            if not target.is_file() or target.stat().st_size == 0:
                 file.replace(target)
         complete = work / marker.name
         complete.write_text("".join(f"{file.name}\n" for file in libraries), encoding="ascii")
