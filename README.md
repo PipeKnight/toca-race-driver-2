@@ -2,6 +2,8 @@
 
 ## Unreleased changes
 
+If frames freeze during presentation, try **Window presentation → SDL compatibility** or pass `--presentation sdl`. The GPU renders the game and SDL copies the final picture to the window in software. Start at 1x because the copy adds CPU work. Choose **Standard** to switch back. Avoid combining SDL with forced single-threaded execution or frame capture. That combination reduced the test replay from about 50 to 37 FPS.
+
 The runner now writes a snapshot of the memory card in the background after 50 quiet frames. Normal exit waits for pending saves. Existing card files and backups keep their format. Set `PS2_CARD_TIMING=1` to log validation, backup and replacement times.
 
 Open **F1 → Reset picture filters** and confirm the reset to restore the default picture look and text filter. The picture look changes immediately. The text filter takes effect on restart. Launch overrides, resolution, fullscreen mode and controller bindings stay in place.
