@@ -19,7 +19,7 @@ using System.Windows.Forms;
 
 internal static class RaceDriver2Recomp
 {
-    internal const string Version = "1.0.4";
+    internal const string Version = "1.0.5";
     private const string SupportPrefix = "support/";
 
     private const string Usage =

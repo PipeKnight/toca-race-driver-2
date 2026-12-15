@@ -1,5 +1,9 @@
 # TOCA Race Driver 2 PS2 recompilation
 
+## Changes in v1.0.5
+
+Auto Scale starts at 2x and remembers a sustained slowdown for this disc. On the next Auto launch the game uses 1x. Manual render scales remain available. Try 1x directly if the first race runs slowly.
+
 ## Changes in v1.0.4
 
 Setup checks the cached libraries again after a failed repair, including empty files. A manual graphics backend choice also applies to the preparation run. Choose **Wheel and pedals** in the controller layout and press F6 to calibrate. To choose a window size independently of internal resolution, try `--window-size 2560x1440` or `--window-size 3440x1440`. The original aspect ratio is preserved on ultrawide monitors. Prepare once after upgrading to rebuild the local runner. Windows setup uses RemoteSigned and respects system policy. Motor output remains off by default. Virtual input and command tracing do not verify physical feedback.
@@ -26,7 +30,7 @@ In RecompLauncher, choose **Controller layout → Racing triggers**, or launch w
 
 On Windows, Easy Setup also prepares VU1 code for the opening Hockenheimring race on the PAL `SLES-52638` 1.02 disc. Setup builds this cache from your disc in a temporary game session. Expect extra time during the first setup.
 
-## Auto Scale in development builds
+## Auto Scale
 
 Select **Auto (2x to 1x on next launch)** under Internal resolution, or run with `--render-scale auto`. The first run uses 2x. The renderer measures consecutive one-second windows against the disc's 50 or 60 Hz target. If both medians exceed the frame budget by more than 3%, Auto selects 1x for future launches. Gaps over 100 ms reset the measurement.
 
