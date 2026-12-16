@@ -8,6 +8,7 @@ param(
     [switch]$InspectDisc,
     [switch]$Fullscreen,
     [switch]$Widescreen,
+    [switch]$WideCamera,
     [switch]$NoSave,
     [string]$Replay,
     [uint32]$FrameLimit
@@ -220,7 +221,8 @@ try {
     if ($identity.video -eq 'PAL') { $gameArgs += '--pal' }
     if (!$NoSave) { $gameArgs += @('--memcard', (Join-Path $DataDirectory "toca-$($identity.serial.ToLowerInvariant()).ps2")) }
     if ($Replay) { $gameArgs += @('--replay', $Replay) }
-    if ($Widescreen) { $gameArgs += '--widescreen' }
+    if ($WideCamera) { $env:PS2_WIDE_CAMERA = "1" }
+    if ($Widescreen -or $WideCamera) { $gameArgs += '--widescreen' }
     if ($FrameLimit) { $gameArgs += @('--frames', [string]$FrameLimit) }
     Push-Location -LiteralPath $DataDirectory
     try {

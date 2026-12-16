@@ -53,6 +53,7 @@
         'ps2-native-recomp-v0.0.5-windows-setup.patch'
         'ps2-native-recomp-v0.0.5-regional-disc.patch'
         'ps2-native-recomp-v0.0.5-vu1-setup-drain.patch'
+        'ps2-native-recomp-z-wide-camera.patch'
     )
     DependencyArchives = @(
         'busybox-w64u-FRP-6075-g169694ebd.exe'

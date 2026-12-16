@@ -19,7 +19,7 @@ using System.Windows.Forms;
 
 internal static class RaceDriver2Recomp
 {
-    internal const string Version = "1.0.5";
+    internal const string Version = "1.0.6";
     private const string SupportPrefix = "support/";
 
     private const string Usage =
@@ -32,6 +32,7 @@ internal static class RaceDriver2Recomp
         "--setup-dir PATH     Portable toolchain and build files. Defaults to setup under the data folder.\n" +
         "--windowed          Open a window (default).\n" +
         "--fullscreen        Open fullscreen.\n" +
+        "--wide-camera       Fit the race camera to the window up to 32:9.\n" +
         "--widescreen        Request 16:9 output while preserving its aspect ratio.\n" +
         "--window-size WxH    Set the output window independently of render scale.\n" +
         "--presentation MODE Use standard or sdl for the final window copy.\n" +
@@ -101,7 +102,7 @@ internal static class RaceDriver2Recomp
         string renderScale = null;
         string windowSize = null;
         string controllerLayout = null;
-        bool widescreen = false;
+        bool widescreen = false, wideCamera = false;
         bool direct = false;
         bool setupOnly = false;
         bool inspectDisc = false;
@@ -123,6 +124,7 @@ internal static class RaceDriver2Recomp
                     display = args[index];
                     break;
                 case "--direct": direct = true; break;
+                case "--wide-camera": wideCamera = true; break;
                 case "--widescreen": widescreen = true; break;
                 case "--controller-layout":
                     if (++index == args.Length || (args[index] != "classic" && args[index] != "racing-triggers" && args[index] != "wheel"))
@@ -223,6 +225,7 @@ internal static class RaceDriver2Recomp
         if (setupOnly) command.Add("-SetupOnly");
         if (inspectDisc) command.Add("-InspectDisc");
         if (noSave) command.Add("-NoSave");
+        if (wideCamera) command.Add("-WideCamera");
         if (widescreen) command.Add("-Widescreen");
         if (replay != null)
         {

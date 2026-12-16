@@ -39,12 +39,14 @@ def start_runner(args, disc, compiler, runner, cache, identity):
         command.extend(('--memcard', str(data / card)))
     if args.Replay:
         command.extend(('--replay', str(args.Replay)))
-    if args.Widescreen:
+    if args.Widescreen or getattr(args, "WideCamera", False):
         command.append('--widescreen')
     if args.FrameLimit:
         command.extend(('--frames', str(args.FrameLimit)))
 
     env = os.environ.copy()
+    if getattr(args, "WideCamera", False):
+        env["PS2_WIDE_CAMERA"] = "1"
     env.setdefault("PS2_EXACT_GS_READS", "1")
     env.pop("PS2_AUTO_SCALE_MARKER", None)
     if env.get("PS2_AUTO_SCALE") == "1":
@@ -68,7 +70,7 @@ def main():
     for name in ('Disc', 'DataDirectory', 'SetupDirectory'):
         parser.add_argument(f'-{name}', type=Path, required=True)
     parser.add_argument('-Replay', type=Path)
-    for name in ('Fullscreen', 'Widescreen', 'NoSave', 'InspectDisc'):
+    for name in ('Fullscreen', 'Widescreen', 'WideCamera', 'NoSave', 'InspectDisc'):
         parser.add_argument(f'-{name}', action='store_true')
     parser.add_argument('-FrameLimit', type=int, default=0)
     args = parser.parse_args()

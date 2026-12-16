@@ -1,6 +1,14 @@
 # TOCA Race Driver 2 PS2 recompilation
 
-## Unreleased changes
+## Wide race camera
+
+Choose **Picture format → Wide race camera (fit window)** in RecompLauncher or run the EXE with `--wide-camera --fullscreen`. For a window try `--wide-camera --window-size 1680x720`. Run setup again before using `--direct`.
+
+This option expands the horizontal field of view to fit the window up to 32:9. The original vertical framing is preserved. The HUD stays near the center. Render scale and frame timing are independent. The default 4:3 mode and the old `--widescreen` request are still available.
+
+I compared a race camera at 21:9 with the same scene at 4:3 on Windows. Menus, replays, other cameras and other disc editions may differ. Objects near the edges can appear late if the game culls them. Use 4:3 to restore the original framing.
+
+## Changes in v1.0.6
 
 If frames freeze during presentation, try **Window presentation → SDL compatibility** or pass `--presentation sdl`. The GPU renders the game and SDL copies the final picture to the window in software. Start at 1x because the copy adds CPU work. Choose **Standard** to switch back. Avoid combining SDL with forced single-threaded execution or frame capture. That combination reduced the test replay from about 50 to 37 FPS.
 
