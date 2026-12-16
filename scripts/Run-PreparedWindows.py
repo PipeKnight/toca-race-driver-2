@@ -45,6 +45,7 @@ def start_runner(args, disc, compiler, runner, cache, identity):
         command.extend(('--frames', str(args.FrameLimit)))
 
     env = os.environ.copy()
+    env.setdefault("PS2_EXACT_GS_READS", "1")
     env.pop("PS2_AUTO_SCALE_MARKER", None)
     if env.get("PS2_AUTO_SCALE") == "1":
         cache.mkdir(parents=True, exist_ok=True)

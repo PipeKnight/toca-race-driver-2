@@ -121,7 +121,7 @@ function(compiler_id_detection outvar lang)
         }
     }
 
-    . $envScript -Quiet -Keep RECOMPLAUNCHER, RECOMPLAUNCHER_MODE, RECOMPLAUNCHER_DATA, PS2_SCALE, PS2_AUTO_SCALE, PS2_WINDOW_SIZE, PS2_GPU_BACKEND, PS2_PAD_PROFILE, PS2_WHEEL_FFB, PS2_WHEEL_FFB_INVERT
+    . $envScript -Quiet -Keep RECOMPLAUNCHER, RECOMPLAUNCHER_MODE, RECOMPLAUNCHER_DATA, PS2_EXACT_GS_READS, PS2_SCALE, PS2_AUTO_SCALE, PS2_WINDOW_SIZE, PS2_GPU_BACKEND, PS2_PAD_PROFILE, PS2_WHEEL_FFB, PS2_WHEEL_FFB_INVERT
     $env:MSYSTEM = 'MINGW64'
     $env:PS2_PORT_DIRECT_ISO = '1'
     $env:PS2_JOBS = [Math]::Min(8, [Environment]::ProcessorCount)
@@ -210,6 +210,7 @@ try {
     $env:TEMP = $runtimeTemp
     $env:TMP = $runtimeTemp
     Set-RaceDriver2AutoScale $runtimeCache
+    if (!$env:PS2_EXACT_GS_READS) { $env:PS2_EXACT_GS_READS = '1' }
     $env:PS2_VU_CXX = $compiler
     if (!$env:PS2_EE_LIVE) { $env:PS2_EE_LIVE = Join-Path $runtimeCache 'ee' }
     if (!$env:PS2_VU_LIVE) { $env:PS2_VU_LIVE = Join-Path $runtimeCache 'vu' }
