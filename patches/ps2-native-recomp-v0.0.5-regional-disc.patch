@@ -1,7 +1,6 @@
-diff --git a/scripts/port.sh b/scripts/port.sh
 --- a/scripts/port.sh
 +++ b/scripts/port.sh
-@@ -105,5 +105,12 @@
+@@ -104,6 +104,13 @@
      [ -e "$source_path" ] || [ -e "$game/disc.iso" ] || { echo "$source_path: no such file" >&2; exit 1; }
      ;;
  esac
@@ -14,15 +13,16 @@ diff --git a/scripts/port.sh b/scripts/port.sh
 +
  ninja_jobs=
  if [ -n "${PS2_JOBS:-}" ]; then
-@@ -124,6 +131,7 @@
-   else
+   case "$PS2_JOBS" in ''|*[!0-9]*|0*) echo "PS2_JOBS=$PS2_JOBS: expected a positive number" >&2; exit 2 ;; esac
+@@ -121,6 +128,7 @@
      PS2_DVD_READER="$reader_build/ps2dvdread"
    fi
    export PS2_DVD_READER
 +  [ "${PS2_PORT_DVD_READER_ONLY:-0}" != 1 ] || exit 0
    if [ -n "$chd_sha256" ]; then
      actual=$("${py[@]}" -I "$here/disc.py" sha256 "$source_path") || exit 2
-@@ -137,6 +145,8 @@
+     [ "$actual" = "${chd_sha256,,}" ] || { echo "$source_path: decoded DVD SHA-256 is $actual, expected ${chd_sha256,,}" >&2; exit 2; }
+@@ -142,6 +150,8 @@
  if [ "$chd" = 1 ]; then
    if [ "$windows" = 0 ]; then dir=$(cd "$(dirname "$source_path")" && pwd); else dir=$(cd "$(dirname "$source_path")" && pwd -W); fi
    iso="$dir/$(basename "$source_path")"

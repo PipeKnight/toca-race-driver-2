@@ -27,17 +27,8 @@ $envScript = Join-Path $toolchain 'env.ps1'
 $compiler = Join-Path $toolchain 'llvm-mingw\bin\clang++.exe'
 
 function Set-RaceDriver2AutoScale([string]$Cache) {
-    # Match the direct Python launcher. Only the current disc can request a fallback.
     $env:PS2_AUTO_SCALE_MARKER = $null
-    if ($env:PS2_AUTO_SCALE -ne '1') { return }
-    [void][IO.Directory]::CreateDirectory($Cache)
-    $marker = Join-Path $Cache '.auto-native'
-    if (Test-Path -LiteralPath $marker -PathType Leaf) {
-        $env:PS2_SCALE = '1'
-    } else {
-        $env:PS2_SCALE = '2'
-        $env:PS2_AUTO_SCALE_MARKER = $marker
-    }
+    if ($env:PS2_AUTO_SCALE -eq '1') { $env:PS2_SCALE = '2' }
 }
 
 function Test-Ready {
