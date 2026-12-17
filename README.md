@@ -1,5 +1,11 @@
 # TOCA Race Driver 2 PS2 recompilation
 
+## Changes in v1.0.7
+
+After setup, reopen the same RaceDriver2Recomp-Windows-x64.exe to play. The Windows guide now uses the download filename in the examples.
+
+The window title now shows the guest refresh target. Windows launcher reports group measured refresh rates by internal render size. A refresh can repeat an animation frame.
+
 ## Checking FPS and internal resolution
 
 In windowed mode, compare fixed 1x and 2x on the same stretch of road.
