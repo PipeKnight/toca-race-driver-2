@@ -1,8 +1,10 @@
 # Portable Windows release
 
-`RaceDriver2Recomp.exe` builds locally from your retail PlayStation 2 ISO or DVD CHD on Windows 11 x64. It identifies the game from the boot serial, archive layout and executable. The reference PAL `SLES-52638` version `1.02` has the documented gameplay coverage. See [retail regions and RecompLauncher packaging](recomplauncher.md).
+`RaceDriver2Recomp-Windows-x64.exe` builds locally from your retail PlayStation 2 ISO or DVD CHD on Windows 11 x64. It identifies the game from the boot serial, archive layout and executable. The reference PAL `SLES-52638` version `1.02` has the documented gameplay coverage. See [retail regions and RecompLauncher packaging](recomplauncher.md).
 
 ## Set up and play
+
+Keep the downloaded EXE in a writable folder. Open **RaceDriver2Recomp-Windows-x64.exe** again to play after setup. It is the launcher for every session. Setup does not install a second executable or create a Start menu shortcut. If you renamed the download, use that name in the commands below. Easy Setup users can still launch the game from RecompLauncher.
 
 Use `--fullscreen` for the monitor's desktop resolution, including 2560×1440 and 3840×2160. The optional `--render-scale 1` through `--render-scale 4` controls the internal PS2 rendering scale. `--widescreen` requests 16:9 from the game and preserves that picture format on ultrawide displays, with side bars. Higher scale settings need more GPU resources.
 
@@ -10,11 +12,11 @@ Put the executable in a writable folder and open it. Select the ISO or DVD CHD o
 
 The launcher's folder holds the memory card `toca-sles-52638.ps2`, controller settings, caches, and logs. A separate `--data-dir` overrides that location. By default, the toolchain and build files go in `setup` under the data directory. Use `--setup-dir` to place them on a drive with more room. Choose a short setup path to leave room for the toolchain's nested directories.
 
-Run `RaceDriver2Recomp.exe --help` for all options. These commands prepare the game and launch it after setup from the same directories.
+Run `RaceDriver2Recomp-Windows-x64.exe --help` for all options. These commands prepare the game and launch it after setup from the same directories.
 
 ```powershell
-& .\RaceDriver2Recomp.exe --disc 'D:\Discs\DTM Race Driver 2.iso' --setup-only
-& .\RaceDriver2Recomp.exe --direct --fullscreen
+& .\RaceDriver2Recomp-Windows-x64.exe --disc 'D:\Discs\DTM Race Driver 2.iso' --setup-only
+& .\RaceDriver2Recomp-Windows-x64.exe --direct --fullscreen
 ```
 
 Use `--replay PATH` to play a native runner controller recording from a matching disc and starting memory card. The runtime log reports whether the replay matched its recorded checkpoints.
