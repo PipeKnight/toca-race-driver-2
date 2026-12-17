@@ -1,5 +1,11 @@
 # TOCA Race Driver 2 PS2 recompilation
 
+## Changes in v1.0.10
+
+[Release files](https://github.com/PipeKnight/toca-race-driver-2/releases/tag/v1.0.10)
+
+Choose **Low Spec (1x, fewer workers)** or **Low Spec (1x, single core)** under Internal resolution. On Windows and Linux you can also use `--render-scale low-spec` or `--render-scale low-spec-single`. Both limit background work and default to a 640 x 480 window unless you choose another size or fullscreen. Game effects and timing stay enabled. Compare with Native 1x on the same course. The single-core option combines drawing and game logic on one thread. Use it only if it improves frame times on your computer.
+
 ## Changes in v1.0.9
 
 [Release files](https://github.com/PipeKnight/toca-race-driver-2/releases/tag/v1.0.9)
@@ -93,6 +99,6 @@ The window dimensions, the picture aspect ratio and the internal render scale ar
 
 Select **Auto (2x to 1x)** under Internal resolution or pass `--render-scale auto`. The renderer prepares 1x shaders at startup and can switch to 1x after sustained slow frames. Manual scales from 1x to 4x remain available. Your output size, aspect ratio and memory cards are independent of this setting. Older cache markers are ignored.
 
-## Low Spec in development builds
+## Low Spec settings
 
 See [Low Spec and single-core settings](docs/low-spec.md) for the two optional CPU profiles and a comparison procedure.
