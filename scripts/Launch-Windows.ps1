@@ -113,10 +113,11 @@ function(compiler_id_detection outvar lang)
         }
     }
 
-    . $envScript -Quiet -Keep RECOMPLAUNCHER, RECOMPLAUNCHER_MODE, RECOMPLAUNCHER_DATA, PS2_EXACT_GS_READS, PS2_SCALE, PS2_AUTO_SCALE, PS2_WINDOW_SIZE, PS2_GPU_BACKEND, PS2_PAD_PROFILE, PS2_WHEEL_FFB, PS2_WHEEL_FFB_INVERT
+    . $envScript -Quiet -Keep RECOMPLAUNCHER, RECOMPLAUNCHER_MODE, RECOMPLAUNCHER_DATA, PS2_EXACT_GS_READS, PS2_LOW_SPEC_PROFILE, PS2_HW_CHECK_THREADS, PS2_NO_VU_THREAD, PS2_ONE_THREAD, PS2_EE_LIVE_JOBS, PS2_VU_LIVE_JOBS, PS2_SCALE, PS2_AUTO_SCALE, PS2_WINDOW_SIZE, PS2_GPU_BACKEND, PS2_PAD_PROFILE, PS2_WHEEL_FFB, PS2_WHEEL_FFB_INVERT
     $env:MSYSTEM = 'MINGW64'
     $env:PS2_PORT_DIRECT_ISO = '1'
-    $env:PS2_JOBS = [Math]::Min(8, [Environment]::ProcessorCount)
+    $jobLimit = if ($env:PS2_LOW_SPEC_PROFILE) { 2 } else { 8 }
+    $env:PS2_JOBS = [Math]::Min($jobLimit, [Environment]::ProcessorCount)
     $env:CC = (Join-Path $toolchain 'llvm-mingw\bin\clang.exe').Replace('\', '/')
     $env:CXX = $compiler.Replace('\', '/')
     $env:PS2_LIBCHDR_DIR = (Join-Path $backend $sources.Chd.Directory).Replace('\', '/')
