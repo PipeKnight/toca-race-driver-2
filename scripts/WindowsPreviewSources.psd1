@@ -60,6 +60,7 @@
         'ps2-native-recomp-z-zz-display-queue.patch'
         'ps2-native-recomp-z-zz-fifo-overlap.patch'
         'ps2-native-recomp-z-zzz-vector-and-fields.patch'
+        'ps2-native-recomp-z-zzzz-gamepad-buttons.patch'
     )
     DependencyArchives = @(
         'busybox-w64u-FRP-6075-g169694ebd.exe'
