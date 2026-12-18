@@ -1,5 +1,11 @@
 # TOCA Race Driver 2 PS2 recompilation
 
+## Changes in v1.0.11
+
+[Release files](https://github.com/PipeKnight/toca-race-driver-2/releases/tag/v1.0.11)
+
+Open **F1 → Change keys → Gamepad buttons** to swap any two face buttons, shoulder buttons or stick clicks. The layout is saved across restarts. The quick menu keeps its original controls so you can always undo a swap. Classic and Racing Triggers both support the new layout. Analog pressure now rounds to the nearest byte. Full trigger travel now reaches 255 on the tested SDL controller.
+
 ## Changes in v1.0.10
 
 [Release files](https://github.com/PipeKnight/toca-race-driver-2/releases/tag/v1.0.10)
@@ -103,7 +109,7 @@ Select **Auto (2x to 1x)** under Internal resolution or pass `--render-scale aut
 
 See [Low Spec and single-core settings](docs/low-spec.md) for the two optional CPU profiles and a comparison procedure.
 
-## Gamepad button swaps (source builds)
+## Gamepad button swaps
 
 Open **F1 → Change keys → Gamepad buttons**. On a controller, hold Select (Back) and press Start to open the quick menu. Use the D-pad to highlight a physical button, press the bottom face button to select it, then do the same for the second button. The two PS2 actions trade places. For example, swapping Bottom and Right moves Cross to the right face button and Circle to the bottom one.
 
