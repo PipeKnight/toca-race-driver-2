@@ -1,5 +1,13 @@
 # TOCA Race Driver 2 PS2 recompilation
 
+## Changes in v1.0.12
+
+[Release files](https://github.com/PipeKnight/toca-race-driver-2/releases/tag/v1.0.12)
+
+The runtime compiler now receives the camera header when a new part of the game loads. This prevents a missing `ps2/wide.hpp` error that could stop a race even with the standard camera. Run setup again after updating to rebuild the runner. Keep your saves.
+
+Open **F1 → Change keys → Gamepad buttons** to swap any two face buttons, shoulder buttons or stick clicks. The layout is saved across restarts. The quick menu keeps its original controls so you can always undo a swap. Classic and Racing Triggers both support the new layout. Analog pressure now rounds to the nearest byte. Full trigger travel now reaches 255 on the tested SDL controller.
+
 ## Changes in v1.0.11
 
 [Release files](https://github.com/PipeKnight/toca-race-driver-2/releases/tag/v1.0.11)
