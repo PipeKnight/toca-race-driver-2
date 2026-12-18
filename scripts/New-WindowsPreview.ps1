@@ -42,6 +42,7 @@ $resources = [ordered]@{
     "support/sources/$($sources.Chd.File)" = $chd
 }
 foreach ($patch in $sources.Patches) { $resources["support/patches/$patch"] = Join-Path $root "patches/$patch" }
+$resources['support/LICENSE'] = Join-Path $root 'LICENSE'
 $resources['support/patches/LICENSE'] = Join-Path $root 'patches/LICENSE'
 try {
     $keys = @($sources.Backend.SHA256, $sources.Chd.SHA256) + @($sources.Patches | ForEach-Object {

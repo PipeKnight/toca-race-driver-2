@@ -134,3 +134,9 @@ The right face button or Esc cancels an unfinished swap. **Restore gamepad butto
 The four face buttons, both shoulders and both stick clicks share one layout across both ports. The game stores the layout as `pad_buttons` in `keys.ini`. Keyboard bindings, wheel calibration, analog triggers, Start, Select, D-pad and stick axes stay independent. The classic and racing trigger presets still work. With racing triggers, pressing the newly assigned Cross or Square overrides the corresponding partial trigger until you release the digital button.
 
 [RetroAchievements sign-in and race startup](docs/retroachievements.md)
+
+## License and attribution
+
+The original launcher code, build scripts, tests, patch contributions and documentation by PipeKnight are available under the [MIT License](LICENSE). I use AI coding tools to help implement and test the project.
+
+Upstream code retains its [original notice](patches/LICENSE). Third-party libraries, tools and embedded notices retain their respective licenses. The project license grants no rights to the original game, its data, trademarks, artwork or code generated from a player's copy. Supply your own compatible disc image.
