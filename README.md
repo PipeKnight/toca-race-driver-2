@@ -1,5 +1,11 @@
 # TOCA Race Driver 2 PS2 recompilation
 
+## Changes in v1.0.15
+
+[Release files](https://github.com/PipeKnight/toca-race-driver-2/releases/tag/v1.0.15)
+
+Windows launch reports now show brief drops in refresh rate and how long audio playback needed tempo correction. With optional hitch tracing enabled, the report separates event polling, graphics submission and presentation delays.
+
 ## Changes in v1.0.14
 
 [Release files](https://github.com/PipeKnight/toca-race-driver-2/releases/tag/v1.0.14)
