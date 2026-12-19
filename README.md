@@ -1,5 +1,11 @@
 # TOCA Race Driver 2 PS2 recompilation
 
+## Changes in v1.0.14
+
+[Release files](https://github.com/PipeKnight/toca-race-driver-2/releases/tag/v1.0.14)
+
+Windows setup and direct play now restore a missing libwinpthread-1.dll from the local toolchain for runners built with RetroAchievements. The repair retries brief file locks. Diagnostic logs capture graphics stalls and audio interruptions. Keep your existing data folder and saves when updating.
+
 ## Changes in v1.0.13
 
 [Release files](https://github.com/PipeKnight/toca-race-driver-2/releases/tag/v1.0.13)
