@@ -185,6 +185,8 @@ try {
         $built = $true
         Write-Host 'Setup completed.'
     }
+    & (Join-Path $toolchain 'python/python.exe') -B -I (Join-Path $PSScriptRoot 'Run-PreparedWindows.py') --stage-runtime $compiler $runner
+    if ($LASTEXITCODE) { throw 'Could not stage the Windows runner dependencies. Run setup again.' }
     if (($SetupOnly -or $built) -and $identity.serial -eq 'SLES-52638' -and
         $identity.version -eq '1.02' -and $identity.video -eq 'PAL') {
         $warmArgs = @('--disc', $discPath, '--runner', $runner, '--compiler', $compiler, '--cache', $runtimeCache)
