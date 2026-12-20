@@ -64,6 +64,7 @@
         'ps2-native-recomp-z-zzzzz-live-camera-header.patch'
         'ps2-native-recomp-z-zzzzzz-achievements.patch'
         'ps2-native-recomp-z-zzzzzzz-mipmap-warmup.patch'
+        'ps2-native-recomp-z-zzzzzzzzzzz-axis.patch'
     )
     DependencyArchives = @(
         'busybox-w64u-FRP-6075-g169694ebd.exe'
