@@ -65,6 +65,9 @@
         'ps2-native-recomp-z-zzzzzz-achievements.patch'
         'ps2-native-recomp-z-zzzzzzz-mipmap-warmup.patch'
         'ps2-native-recomp-z-zzzzzzzzzzz-axis.patch'
+        'ps2-native-recomp-z-zzzzzzzzzzzzzz-fifo-copy.patch'
+        'ps2-native-recomp-z-zzzzzzzzzzzzzzz-stereo-bus.patch'
+        'ps2-native-recomp-z-zzzzzzzzzzzzzzzz-vu0-returns.patch'
     )
     DependencyArchives = @(
         'busybox-w64u-FRP-6075-g169694ebd.exe'
