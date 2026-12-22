@@ -74,6 +74,8 @@
         'ps2-native-recomp-z-zzzzzzzzzzzzzzzzzzzzz-sdl-timing.patch'
         'ps2-native-recomp-z-zzzzzzzzzzzzzzzzzzzzzz-sdl-submit.patch'
         'ps2-native-recomp-z-zzzzzzzzzzzzzzzzzzzzzzz-hud-samples.patch'
+        'ps2-native-recomp-z-zzzzzzzzzzzzzzzzzzzzzzzz-vif-linear.patch'
+        'ps2-native-recomp-z-zzzzzzzzzzzzzzzzzzzzzzzzz-bus-state.patch'
     )
     DependencyArchives = @(
         'busybox-w64u-FRP-6075-g169694ebd.exe'
