@@ -181,6 +181,23 @@ def runner_logs(data):
         return None
 
 
+def use_vulkan_copy(env):
+    """Choose the window path before acquiring the first Vulkan surface."""
+    return (env.get("PS2_GPU_BACKEND", "").lower() == "vulkan"
+            and env.get("PS2_SCALE", "1") in ("1", "2")
+            and not env.get("PS2_LOW_SPEC_PROFILE") and env.get("PS2_ONE_THREAD") != "1"
+            and not any(key in env for key in ("PS2_TOCA_SDL_PRESENT", "PS2_SDL_RENDERER",
+                                               "SDL_RENDER_DRIVER", "PS2_TOCA_RETRY_VULKAN")))
+
+
+def configure_vulkan_copy(env):
+    if not use_vulkan_copy(env):
+        return False
+    env.update(PS2_SDL_RENDERER="1", SDL_RENDER_DRIVER="direct3d11")
+    print("Using an accelerated SDL window copy for low-scale Vulkan. Use --presentation standard for direct output.", flush=True)
+    return True
+
+
 def report_new_session(data, before, env):
     after = runner_logs(data)
     if before is None or after is None:
@@ -226,6 +243,7 @@ def start_runner(args, disc, compiler, runner, cache, identity):
     if env.get('RECOMPLAUNCHER') == '1' and not env.get('PS2_RECORD'):
         env['PS2_RECORD'] = '0'
     before = runner_logs(data)
+    configure_vulkan_copy(env)
     status = subprocess.run(command, cwd=data, env=env, check=False).returncode
     report_new_session(data, before, env)
     return status
@@ -283,6 +301,10 @@ def main():
 
 
 if __name__ == '__main__':
+    if sys.argv[1:] == ["--check-vulkan-copy"]:
+        if use_vulkan_copy(os.environ):
+            print("sdl")
+        sys.exit(0)
     # Setup and direct play must work with the same private DLLs.
     if len(sys.argv) == 4 and sys.argv[1] == "--stage-runtime":
         try:
