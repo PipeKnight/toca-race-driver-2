@@ -1,5 +1,7 @@
 # TOCA Race Driver 2 PS2 recompilation
 
+[Android ARM64 development builds](android/README.md) target SLES-52638 v1.02. Android race and audio acceptance is still open.
+
 ## Changes in v1.0.17
 
 [Release files](https://github.com/PipeKnight/toca-race-driver-2/releases/tag/v1.0.17)
