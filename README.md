@@ -1,5 +1,11 @@
 # TOCA Race Driver 2 PS2 recompilation
 
+## Unreleased
+
+After a Vulkan screen acquisition or presentation delay of at least one second, the Windows launcher can try an accelerated SDL window copy for the next session. This keeps Vulkan rendering and applies only when you pick Vulkan at 1× or 2×. An explicit `--presentation standard` or `--presentation sdl` overrides the retry. Low Spec and single-threaded runs keep their existing behavior. The retry cannot prevent the first pause.
+
+On the PAL Laguna Seca Mustang grid, dropping the render scale from 6× to 4× restored near-50 FPS on the test PC. If your sound stretches, try lowering the scale first. The standalone disc picker now saves the render scale and graphics API.
+
 ## Changes in v1.0.18
 
 [Release files](https://github.com/PipeKnight/toca-race-driver-2/releases/tag/v1.0.18)

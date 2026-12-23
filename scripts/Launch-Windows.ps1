@@ -113,7 +113,7 @@ function(compiler_id_detection outvar lang)
         }
     }
 
-    . $envScript -Quiet -Keep RECOMPLAUNCHER, RECOMPLAUNCHER_MODE, RECOMPLAUNCHER_DATA, PS2_EXACT_GS_READS, PS2_LOW_SPEC_PROFILE, PS2_HW_CHECK_THREADS, PS2_NO_VU_THREAD, PS2_ONE_THREAD, PS2_EE_LIVE_JOBS, PS2_VU_LIVE_JOBS, PS2_ROAD_AF, PS2_MIP_FILTER, PS2_PREWARM_ULTRA, PS2_SCALE, PS2_AUTO_SCALE, PS2_WINDOW_SIZE, PS2_GPU_BACKEND, PS2_PAD_PROFILE, PS2_WHEEL_FFB, PS2_WHEEL_FFB_INVERT
+    . $envScript -Quiet -Keep RECOMPLAUNCHER, RECOMPLAUNCHER_MODE, RECOMPLAUNCHER_DATA, PS2_EXACT_GS_READS, PS2_LOW_SPEC_PROFILE, PS2_HW_CHECK_THREADS, PS2_NO_VU_THREAD, PS2_ONE_THREAD, PS2_EE_LIVE_JOBS, PS2_VU_LIVE_JOBS, PS2_ROAD_AF, PS2_MIP_FILTER, PS2_PREWARM_ULTRA, PS2_SCALE, PS2_AUTO_SCALE, PS2_WINDOW_SIZE, PS2_GPU_BACKEND, PS2_TOCA_SDL_PRESENT, PS2_TOCA_RETRY_VULKAN, PS2_SDL_RENDERER, SDL_RENDER_DRIVER, PS2_PAD_PROFILE, PS2_WHEEL_FFB, PS2_WHEEL_FFB_INVERT
     $env:MSYSTEM = 'MINGW64'
     $env:PS2_PORT_DIRECT_ISO = '1'
     $jobLimit = if ($env:PS2_LOW_SPEC_PROFILE) { 2 } else { 8 }
@@ -205,6 +205,14 @@ try {
     $env:TEMP = $runtimeTemp
     $env:TMP = $runtimeTemp
     Set-RaceDriver2AutoScale $runtimeCache
+    if ($env:PS2_GPU_BACKEND -eq 'vulkan') {
+        $copyMode = & (Join-Path $toolchain 'python\python.exe') -B -I (Join-Path $PSScriptRoot 'Run-PreparedWindows.py') --check-vulkan-copy $DataDirectory
+        if ($LASTEXITCODE -eq 0 -and $copyMode -eq 'sdl') {
+            $env:PS2_SDL_RENDERER = '1'
+            $env:SDL_RENDER_DRIVER = 'direct3d11'
+            Write-Host 'Previous Vulkan display stall. Keeping Vulkan with an SDL window copy for this session.'
+        }
+    }
     if (!$env:PS2_EXACT_GS_READS) { $env:PS2_EXACT_GS_READS = '1' }
     $env:PS2_VU_CXX = $compiler
     if (!$env:PS2_EE_LIVE) { $env:PS2_EE_LIVE = Join-Path $runtimeCache 'ee' }
