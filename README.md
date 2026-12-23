@@ -1,5 +1,11 @@
 # TOCA Race Driver 2 PS2 recompilation
 
+## Changes in v1.0.18
+
+[Release files](https://github.com/PipeKnight/toca-race-driver-2/releases/tag/v1.0.18)
+
+The runtime now handles common linear transfers and repeated row fills more efficiently. New optional audio diagnostics distinguish inactive voices from voices running at zero register volume. These changes do not guarantee higher frame rates.
+
 ## Changes in v1.0.17
 
 [Release files](https://github.com/PipeKnight/toca-race-driver-2/releases/tag/v1.0.17)
