@@ -30,8 +30,8 @@ internal static class RaceDriver2Recomp
         "--disc PATH          ISO or DVD CHD. Defaults to the last disc in the data folder.\n" +
         "--data-dir PATH      Saves, settings, caches, and runtime logs. Defaults to the launcher folder.\n" +
         "--setup-dir PATH     Portable toolchain and build files. Defaults to setup under the data folder.\n" +
-        "--windowed          Open a window (default).\n" +
-        "--fullscreen        Open fullscreen.\n" +
+        "--windowed          Open a window.\n" +
+        "--fullscreen        Open fullscreen (standalone default).\n" +
         "--original-aspect   Use original 4:3 output.\n" +
         "--wide-camera       Fit the race camera to the window up to 32:9.\n" +
         "--widescreen        Request 16:9 output while preserving its aspect ratio.\n" +
@@ -200,6 +200,8 @@ internal static class RaceDriver2Recomp
         }
         if (String.IsNullOrEmpty(disc) || !File.Exists(disc)) throw new ArgumentException("Provide your disc path with --disc.");
         display = screen.Mode;
+        if (graphicsApi == null && portable && String.IsNullOrEmpty(Environment.GetEnvironmentVariable("PS2_GPU_BACKEND")))
+            graphicsApi = screen.Graphics;
         if (renderScale == null && portable &&
             String.IsNullOrEmpty(Environment.GetEnvironmentVariable("PS2_SCALE")) &&
             String.IsNullOrEmpty(Environment.GetEnvironmentVariable("PS2_AUTO_SCALE")) &&
@@ -399,8 +401,9 @@ internal sealed class DiscDisplay
     internal string Mode, Picture;
     readonly string file;
     readonly bool fixedMode, fixedPicture;
-    ComboBox modes, pictures, scales;
-    internal string Scale;
+    ComboBox modes, pictures, scales, graphics;
+    internal string Scale, Graphics;
+    static readonly string[] Backends = { null, "dx12", "vulkan" };
     static readonly string[] Scales = { null, "auto", "low-spec", "low-spec-single", "1", "2", "3", "4", "6", "8" };
     static readonly string[] Modes = { "--fullscreen", "--windowed" };
     static readonly string[] Pictures = { "--wide-camera", "--widescreen", "--original-aspect" };
@@ -415,6 +418,12 @@ internal sealed class DiscDisplay
         fixedPicture = picture != null;
         string[] saved = File.Exists(file) ? File.ReadAllLines(file) : new string[0];
         // Keep the original two-line format compatible with older launchers.
+        string apiFile = Path.Combine(data, "graphics-api.txt");
+        if (File.Exists(apiFile))
+        {
+            string value = File.ReadAllText(apiFile).Trim();
+            if (Array.IndexOf(Backends, value) > 0) Graphics = value;
+        }
         string scaleFile = Path.Combine(data, "render-scale.txt");
         if (File.Exists(scaleFile))
         {
@@ -444,6 +453,10 @@ internal sealed class DiscDisplay
             "4x", "6x (very demanding)", "8x (very demanding)" });
         scales.SelectedIndex = Array.IndexOf(Scales, Scale);
         panel.Controls.Add(scales);
+        graphics = new ComboBox { Width = 340, DropDownStyle = ComboBoxStyle.DropDownList };
+        graphics.Items.AddRange(new[] { "Graphics API: Automatic", "Graphics API: Direct3D 12", "Graphics API: Vulkan" });
+        graphics.SelectedIndex = Array.IndexOf(Backends, Graphics);
+        panel.Controls.Add(graphics);
     }
 
     internal void Accept()
@@ -453,6 +466,8 @@ internal sealed class DiscDisplay
         if (fixedMode || fixedPicture) return;
         Directory.CreateDirectory(Path.GetDirectoryName(file));
         File.WriteAllLines(file, new[] { Mode, Picture });
+        Graphics = Backends[graphics.SelectedIndex];
+        File.WriteAllText(Path.Combine(Path.GetDirectoryName(file), "graphics-api.txt"), Graphics ?? "");
         Scale = Scales[scales.SelectedIndex];
         File.WriteAllText(Path.Combine(Path.GetDirectoryName(file), "render-scale.txt"), Scale ?? "");
     }
