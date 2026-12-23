@@ -1,10 +1,14 @@
 # TOCA Race Driver 2 PS2 recompilation
 
-## Unreleased
+## Changes in v1.0.19
+
+[Release files](https://github.com/PipeKnight/toca-race-driver-2/releases/tag/v1.0.19)
 
 The Windows launcher uses an accelerated SDL window copy from the first launch when you choose Vulkan at 1× or 2×. Vulkan still renders the scene. An explicit `--presentation standard` or `--presentation sdl` overrides this choice. Low Spec and single-threaded runs keep their existing behavior.
 
 On the PAL Laguna Seca Mustang grid, dropping the render scale from 6× to 4× restored near-50 FPS on the test PC. If your sound stretches, try lowering the scale first. The standalone disc picker now saves the render scale and graphics API.
+
+Edge smoothing now accounts for the area covered by each output pixel when downscaling. The standalone Windows disc picker remembers your graphics API and render scale.
 
 ## Changes in v1.0.18
 
