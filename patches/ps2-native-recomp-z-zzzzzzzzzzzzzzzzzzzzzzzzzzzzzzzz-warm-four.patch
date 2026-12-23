@@ -1,0 +1,35 @@
+--- a/runtime/src/gs/gpu/gpu.cpp
++++ b/runtime/src/gs/gpu/gpu.cpp
+@@ -5254,6 +5254,10 @@
+     // on the audio producer. Keep Low Spec and QA overrides on a single scale.
+     const bool regular = g_scale <= 4 && os::env("PS2_NO_VU_THREAD") != "1" &&
+         os::env("PS2_PREWARM_STANDARD") != "0" && warm != "0";
++    // A user stepping down from Ultra will often choose 4x first.
++    // Compile its programs before play, without allocating a second VRAM.
++    const bool warm_four = g_scale >= 6 && os::env("PS2_NO_VU_THREAD") != "1" &&
++        os::env("PS2_PREWARM_STANDARD") != "0";
+     if ((regular || warm == "1" || (warm.empty() && g_scale >= 6)) && !hw::enabled() && !g_bench.configured &&
+         os::env("PS2_GS_SHADER").empty() && os::env("PS2_AUTO_SCALE") != "1") {
+         WGPULimits limits = WGPU_LIMITS_INIT;
+@@ -5263,7 +5267,8 @@
+             for (unsigned scale : {1u, 2u, 3u, 4u, 6u, 8u}) {
+                 if (scale == 1 && native_programs.ready) continue;
+                 if (scale >= 6 && g_scale < 6 && warm != "1") continue;
+-                if (scale < 6 && !regular && !(scale == 1 && g_scale >= 6)) continue;
++                if (scale < 6 && !regular && !(scale == 1 && g_scale >= 6) &&
++                    !(scale == 4 && warm_four)) continue;
+                 const auto bytes = 2ull * kMemorySize * scale * scale;
+                 if (scale == g_scale || unavailable_program(scale) ||
+                     bytes > limits.maxStorageBufferBindingSize || bytes > limits.maxBufferSize) continue;
+@@ -6581,7 +6586,10 @@
+     // Resolve the previous sample zero and expand it on the device. Leave
+     // instrumentation, custom shaders and the Auto Scale path untouched.
+     bool expand = false;
+-    if (new_scale >= 6 && !stat::g_on && !g_tex_overrides_enabled &&
++    // Keep an Ultra-to-4x step on the same GPU copy path as an Ultra
++    // upgrade. The resolve reads sample zero before the old VRAM is released.
++    const bool down_to_four = g_scale >= 6 && new_scale == 4;
++    if ((new_scale >= 6 || down_to_four) && !stat::g_on && !g_tex_overrides_enabled &&
+         !g_tex_dump_enabled && os::env("PS2_GS_SHADER").empty()) {
+         const auto mode = os::env("PS2_GPU_SCALE_COPY");
+         expand = mode == "1";
