@@ -1,5 +1,13 @@
 # TOCA Race Driver 2 PS2 recompilation
 
+## Changes in v1.0.20
+
+[Release files](https://github.com/PipeKnight/toca-race-driver-2/releases/tag/v1.0.20)
+
+Starting at 6× or 8× now prepares the 4× shaders before racing. Switching down to 4× can also keep the image transfer on the GPU on supported Windows NVIDIA systems. This trades a little more startup work for a shorter pause during the race.
+
+If the starting grid still slows down at 6×, try 4×. Your chosen scale stays under your control. [Laguna Seca test results](https://github.com/PipeKnight/toca-race-driver-2/blob/v1.0.20/docs/ultra-step-down.md)
+
 ## Changes in v1.0.19
 
 [Release files](https://github.com/PipeKnight/toca-race-driver-2/releases/tag/v1.0.19)
