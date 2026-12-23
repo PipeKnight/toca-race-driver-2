@@ -181,47 +181,20 @@ def runner_logs(data):
         return None
 
 
-def has_present_stall(stream):
-    # A long race can put the first stall well outside both ends of the log.
-    # Keep one partial record across chunks even if a diagnostic line is huge.
-    event = re.compile(rb"(?m)^\[present\] (?:submitting and presenting a picture took |"
-                       rb"getting the next screen picture: status [^\r\n]{1,60} after )([0-9]{1,9}) ms ")
-    stream.seek(0)
-    carry = b""
-    while chunk := stream.read(262144):
-        data = carry + chunk
-        if any(int(match[1]) >= 1000 for match in event.finditer(data)):
-            return True
-        carry = data[data.rfind(b"\n") + 1:]
-        if len(carry) > 160:
-            carry = b"!"
-    return False
+def use_vulkan_copy(env):
+    """Choose the window path before acquiring the first Vulkan surface."""
+    return (env.get("PS2_GPU_BACKEND", "").lower() == "vulkan"
+            and env.get("PS2_SCALE", "1") in ("1", "2")
+            and not env.get("PS2_LOW_SPEC_PROFILE") and env.get("PS2_ONE_THREAD") != "1"
+            and not any(key in env for key in ("PS2_TOCA_SDL_PRESENT", "PS2_SDL_RENDERER",
+                                               "SDL_RENDER_DRIVER", "PS2_TOCA_RETRY_VULKAN")))
 
 
-def stalled_vulkan_copy(logs, env):
-    """Retry the final copy for a stalled Vulkan session, keeping Vulkan rendering."""
-    if (not logs or env.get("PS2_GPU_BACKEND", "").lower() != "vulkan"
-            or env.get("PS2_SCALE", "1") not in ("1", "2")
-            or env.get("PS2_LOW_SPEC_PROFILE") or env.get("PS2_ONE_THREAD") == "1"
-            or any(key in env for key in ("PS2_TOCA_SDL_PRESENT", "PS2_SDL_RENDERER",
-                                         "SDL_RENDER_DRIVER", "PS2_TOCA_RETRY_VULKAN"))):
-        return False
-    try:
-        # A successful SDL session ends the retry. Never hunt older logs.
-        with max(logs, key=lambda p: p.name).open("rb") as stream:
-            header = stream.read(65536).splitlines()
-            return (b"[gpu] graphics API: Vulkan (asked for by PS2_GPU_BACKEND)" in header
-                    and b"[window] presenting through WebGPU" in header
-                    and has_present_stall(stream))
-    except OSError:
-        return False
-
-
-def retry_vulkan_copy(logs, env):
-    if not stalled_vulkan_copy(logs, env):
+def configure_vulkan_copy(env):
+    if not use_vulkan_copy(env):
         return False
     env.update(PS2_SDL_RENDERER="1", SDL_RENDER_DRIVER="direct3d11")
-    print("Previous Vulkan display stall. Keeping Vulkan with an SDL window copy for this session.", flush=True)
+    print("Using an accelerated SDL window copy for low-scale Vulkan. Use --presentation standard for direct output.", flush=True)
     return True
 
 
@@ -270,7 +243,7 @@ def start_runner(args, disc, compiler, runner, cache, identity):
     if env.get('RECOMPLAUNCHER') == '1' and not env.get('PS2_RECORD'):
         env['PS2_RECORD'] = '0'
     before = runner_logs(data)
-    retry_vulkan_copy(before, env)
+    configure_vulkan_copy(env)
     status = subprocess.run(command, cwd=data, env=env, check=False).returncode
     report_new_session(data, before, env)
     return status
@@ -328,8 +301,8 @@ def main():
 
 
 if __name__ == '__main__':
-    if len(sys.argv) == 3 and sys.argv[1] == "--check-vulkan-copy":
-        if stalled_vulkan_copy(runner_logs(Path(sys.argv[2])), os.environ):
+    if sys.argv[1:] == ["--check-vulkan-copy"]:
+        if use_vulkan_copy(os.environ):
             print("sdl")
         sys.exit(0)
     # Setup and direct play must work with the same private DLLs.

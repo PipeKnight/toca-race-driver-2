@@ -206,11 +206,11 @@ try {
     $env:TMP = $runtimeTemp
     Set-RaceDriver2AutoScale $runtimeCache
     if ($env:PS2_GPU_BACKEND -eq 'vulkan') {
-        $copyMode = & (Join-Path $toolchain 'python\python.exe') -B -I (Join-Path $PSScriptRoot 'Run-PreparedWindows.py') --check-vulkan-copy $DataDirectory
+        $copyMode = & (Join-Path $toolchain 'python\python.exe') -B -I (Join-Path $PSScriptRoot 'Run-PreparedWindows.py') --check-vulkan-copy
         if ($LASTEXITCODE -eq 0 -and $copyMode -eq 'sdl') {
             $env:PS2_SDL_RENDERER = '1'
             $env:SDL_RENDER_DRIVER = 'direct3d11'
-            Write-Host 'Previous Vulkan display stall. Keeping Vulkan with an SDL window copy for this session.'
+            Write-Host 'Using an accelerated SDL window copy for low-scale Vulkan. Use --presentation standard for direct output.'
         }
     }
     if (!$env:PS2_EXACT_GS_READS) { $env:PS2_EXACT_GS_READS = '1' }

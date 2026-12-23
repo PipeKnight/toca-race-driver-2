@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-After a Vulkan screen acquisition or presentation delay of at least one second, the Windows launcher can try an accelerated SDL window copy for the next session. This keeps Vulkan rendering and applies only when you pick Vulkan at 1× or 2×. An explicit `--presentation standard` or `--presentation sdl` overrides the retry. Low Spec and single-threaded runs keep their existing behavior. The retry cannot prevent the first pause.
+The Windows launcher uses an accelerated SDL window copy from the first launch when you choose Vulkan at 1× or 2×. Vulkan still renders the scene. An explicit `--presentation standard` or `--presentation sdl` overrides this choice. Low Spec and single-threaded runs keep their existing behavior.
 
 On the PAL Laguna Seca Mustang grid, dropping the render scale from 6× to 4× restored near-50 FPS on the test PC. If your sound stretches, try lowering the scale first. The standalone disc picker now saves the render scale and graphics API.
 
