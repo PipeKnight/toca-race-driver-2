@@ -19,7 +19,7 @@ using System.Windows.Forms;
 
 internal static class RaceDriver2Recomp
 {
-    internal const string Version = "1.0.20";
+    internal const string Version = "1.0.21";
     private const string SupportPrefix = "support/";
 
     private const string Usage =
@@ -224,6 +224,7 @@ internal static class RaceDriver2Recomp
             throw new IOException("This build is not prepared. Run once without --direct to set up the game.");
 
         string python = Path.Combine(setup, "tools", "python", "python.exe");
+        if (direct) ToolIntegrity.Verify(Path.Combine(setup, "tools"));
         if (direct && !File.Exists(python)) throw new IOException("Run --prepare before using --direct.");
         string support = PrepareSupport(data, direct);
         var command = new List<string>();
@@ -238,7 +239,8 @@ internal static class RaceDriver2Recomp
         {
             program = Path.Combine(powershellHome, "powershell.exe");
             command.AddRange(new[] { "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "RemoteSigned",
-                "-File", Path.Combine(support, "Launch-Windows.ps1") });
+                "-File", Path.Combine(support, "Launch-Windows.ps1"),
+                "-LauncherAssembly", typeof(RaceDriver2Recomp).Assembly.Location });
         }
         command.AddRange(new[] { "-Disc", disc, "-DataDirectory", data, "-SetupDirectory", setup });
         if (setupOnly) command.Add("-SetupOnly");
@@ -325,7 +327,7 @@ internal static class RaceDriver2Recomp
         if (MatchesSupportFile(file, contents)) return;
 
         Directory.CreateDirectory(Path.GetDirectoryName(file));
-        string temporary = file + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        string temporary = Path.Combine(Path.GetDirectoryName(file), Guid.NewGuid().ToString("N") + ".tmp");
         try
         {
             File.WriteAllBytes(temporary, contents);

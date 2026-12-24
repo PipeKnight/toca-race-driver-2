@@ -1,5 +1,11 @@
 # TOCA Race Driver 2 PS2 recompilation
 
+## Changes in v1.0.21
+
+[Release files](https://github.com/PipeKnight/toca-race-driver-2/releases/tag/v1.0.21)
+
+Windows now checks the installed build tools before use. If direct launch detects damage, run setup again to restore the affected tools from verified archives. The portable Linux SDK now checks installed files and compiler wrappers. Run `--prepare` once after updating to refresh an older SDK. Your disc and saves stay in place.
+
 ## Changes in v1.0.20
 
 [Release files](https://github.com/PipeKnight/toca-race-driver-2/releases/tag/v1.0.20)
