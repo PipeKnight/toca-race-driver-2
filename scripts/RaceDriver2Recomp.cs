@@ -19,7 +19,7 @@ using System.Windows.Forms;
 
 internal static class RaceDriver2Recomp
 {
-    internal const string Version = "1.0.17";
+    internal const string Version = "1.0.20";
     private const string SupportPrefix = "support/";
 
     private const string Usage =
@@ -30,8 +30,9 @@ internal static class RaceDriver2Recomp
         "--disc PATH          ISO or DVD CHD. Defaults to the last disc in the data folder.\n" +
         "--data-dir PATH      Saves, settings, caches, and runtime logs. Defaults to the launcher folder.\n" +
         "--setup-dir PATH     Portable toolchain and build files. Defaults to setup under the data folder.\n" +
-        "--windowed          Open a window (default).\n" +
-        "--fullscreen        Open fullscreen.\n" +
+        "--windowed          Open a window.\n" +
+        "--fullscreen        Open fullscreen (standalone default).\n" +
+        "--original-aspect   Use original 4:3 output.\n" +
         "--wide-camera       Fit the race camera to the window up to 32:9.\n" +
         "--widescreen        Request 16:9 output while preserving its aspect ratio.\n" +
         "--window-size WxH    Set the output window independently of render scale.\n" +
@@ -104,7 +105,7 @@ internal static class RaceDriver2Recomp
         string renderScale = null, roadFilter = null, mipFilter = null;
         string windowSize = null;
         string controllerLayout = null;
-        bool widescreen = false, wideCamera = false;
+        string picture = null;
         bool direct = false;
         bool setupOnly = false;
         bool inspectDisc = false;
@@ -126,8 +127,9 @@ internal static class RaceDriver2Recomp
                     display = args[index];
                     break;
                 case "--direct": direct = true; break;
-                case "--wide-camera": wideCamera = true; break;
-                case "--widescreen": widescreen = true; break;
+                case "--wide-camera":
+                case "--original-aspect":
+                case "--widescreen": picture = args[index]; break;
                 case "--controller-layout":
                     if (++index == args.Length || (args[index] != "classic" && args[index] != "racing-triggers" && args[index] != "wheel"))
                         throw new ArgumentException("Controller layout must be classic, racing-triggers or wheel.");
@@ -185,27 +187,31 @@ internal static class RaceDriver2Recomp
             }
         }
 
-        if (disc == null)
+        bool standalone = Environment.GetEnvironmentVariable("RECOMPLAUNCHER") != "1";
+        bool portable = standalone && !direct && !setupOnly && !inspectDisc;
+        var screen = new DiscDisplay(data, portable, display, picture, windowSize != null);
+        string remembered = Path.Combine(data, "disc-path.txt");
+        if (disc == null && File.Exists(remembered))
+            disc = File.ReadAllText(remembered).Trim();
+        if (args.Length == 0 && portable && Environment.UserInteractive && !Console.IsInputRedirected)
         {
-            string remembered = Path.Combine(data, "disc-path.txt");
-            if (File.Exists(remembered))
-                disc = File.ReadAllText(remembered).Trim();
-            if (!File.Exists(disc) && args.Length == 0)
-            {
-                using (var picker = new OpenFileDialog {
-                    Title = "Choose your TOCA Race Driver 2 PS2 disc image",
-                    Filter = "DVD images (*.iso;*.chd)|*.iso;*.chd",
-                    CheckFileExists = true,
-                    RestoreDirectory = true
-                })
-                {
-                    if (picker.ShowDialog() != DialogResult.OK) return 0;
-                    disc = picker.FileName;
-                }
-            }
-            if (!File.Exists(disc))
-                throw new ArgumentException("Provide your disc path with --disc.");
+            disc = screen.SelectDisc(disc, "TOCA Race Driver 2", "DVD images (*.iso;*.chd)|*.iso;*.chd");
+            if (disc == null) return 0;
         }
+        if (String.IsNullOrEmpty(disc) || !File.Exists(disc)) throw new ArgumentException("Provide your disc path with --disc.");
+        display = screen.Mode;
+        if (graphicsApi == null && portable && String.IsNullOrEmpty(Environment.GetEnvironmentVariable("PS2_GPU_BACKEND")))
+            graphicsApi = screen.Graphics;
+        if (renderScale == null && portable &&
+            String.IsNullOrEmpty(Environment.GetEnvironmentVariable("PS2_SCALE")) &&
+            String.IsNullOrEmpty(Environment.GetEnvironmentVariable("PS2_AUTO_SCALE")) &&
+            String.IsNullOrEmpty(Environment.GetEnvironmentVariable("PS2_LOW_SPEC_PROFILE")))
+            renderScale = screen.Scale;
+        bool wideCamera = screen.Picture == "--wide-camera";
+        bool widescreen = screen.Picture == "--widescreen";
+        if (portable && display == "--windowed" && (wideCamera || widescreen) && windowSize == null &&
+            String.IsNullOrEmpty(Environment.GetEnvironmentVariable("PS2_WINDOW_SIZE")) &&
+            renderScale != "low-spec" && renderScale != "low-spec-single") windowSize = "1280x720";
         if (direct && setupOnly) throw new ArgumentException("Choose either --direct or --setup-only.");
         if (replay != null && (setupOnly || !File.Exists(replay)))
             throw new ArgumentException("--replay requires an existing recording and a game launch.");
@@ -386,5 +392,125 @@ internal static class RaceDriver2Recomp
             slashes = 0;
         }
         return result.Append('\\', slashes * 2).Append('"').ToString();
+    }
+}
+
+// Standalone display preferences. Managed and diagnostic launches keep their own defaults.
+internal sealed class DiscDisplay
+{
+    internal string Mode, Picture;
+    readonly string file;
+    readonly bool fixedMode, fixedPicture;
+    ComboBox modes, pictures, scales, graphics;
+    internal string Scale, Graphics;
+    static readonly string[] Backends = { null, "dx12", "vulkan" };
+    static readonly string[] Scales = { null, "auto", "low-spec", "low-spec-single", "1", "2", "3", "4", "6", "8" };
+    static readonly string[] Modes = { "--fullscreen", "--windowed" };
+    static readonly string[] Pictures = { "--wide-camera", "--widescreen", "--original-aspect" };
+
+    internal DiscDisplay(string data, bool standalone, string mode, string picture, bool sized)
+    {
+        file = Path.Combine(data, "display.txt");
+        Mode = mode;
+        Picture = picture;
+        if (!standalone) return;
+        fixedMode = mode != null || sized;
+        fixedPicture = picture != null;
+        string[] saved = File.Exists(file) ? File.ReadAllLines(file) : new string[0];
+        // Keep the original two-line format compatible with older launchers.
+        string apiFile = Path.Combine(data, "graphics-api.txt");
+        if (File.Exists(apiFile))
+        {
+            string value = File.ReadAllText(apiFile).Trim();
+            if (Array.IndexOf(Backends, value) > 0) Graphics = value;
+        }
+        string scaleFile = Path.Combine(data, "render-scale.txt");
+        if (File.Exists(scaleFile))
+        {
+            string value = File.ReadAllText(scaleFile).Trim();
+            if (Array.IndexOf(Scales, value) > 0) Scale = value;
+        }
+        if (Mode == null)
+            Mode = sized ? Modes[1] : saved.Length == 2 && Array.IndexOf(Modes, saved[0]) >= 0 ? saved[0] : Modes[0];
+        if (!fixedPicture)
+            Picture = saved.Length == 2 && Array.IndexOf(Pictures, saved[1]) >= 0 ? saved[1] : Pictures[0];
+    }
+
+    internal void Attach(FlowLayoutPanel panel)
+    {
+        modes = new ComboBox { Width = 340, DropDownStyle = ComboBoxStyle.DropDownList, Enabled = !fixedMode };
+        modes.Items.AddRange(new[] { "Display: Fullscreen", "Display: Windowed" });
+        modes.SelectedIndex = Array.IndexOf(Modes, Mode);
+        pictures = new ComboBox { Width = 340, DropDownStyle = ComboBoxStyle.DropDownList, Enabled = !fixedPicture };
+        pictures.Items.AddRange(new[] { "Picture: Fit race camera to screen (up to 32:9)",
+                                        "Picture: Request 16:9", "Picture: Original 4:3" });
+        pictures.SelectedIndex = Array.IndexOf(Pictures, Picture);
+        panel.Controls.Add(modes);
+        panel.Controls.Add(pictures);
+        scales = new ComboBox { Width = 340, DropDownStyle = ComboBoxStyle.DropDownList };
+        scales.Items.AddRange(new[] { "Render scale: Use game settings", "Auto (2x to 1x if needed)",
+            "Low Spec (1x)", "Low Spec (1x, single thread)", "1x (native)", "2x", "3x",
+            "4x", "6x (very demanding)", "8x (very demanding)" });
+        scales.SelectedIndex = Array.IndexOf(Scales, Scale);
+        panel.Controls.Add(scales);
+        graphics = new ComboBox { Width = 340, DropDownStyle = ComboBoxStyle.DropDownList };
+        graphics.Items.AddRange(new[] { "Graphics API: Automatic", "Graphics API: Direct3D 12", "Graphics API: Vulkan" });
+        graphics.SelectedIndex = Array.IndexOf(Backends, Graphics);
+        panel.Controls.Add(graphics);
+    }
+
+    internal void Accept()
+    {
+        if (!fixedMode) Mode = Modes[modes.SelectedIndex];
+        if (!fixedPicture) Picture = Pictures[pictures.SelectedIndex];
+        if (fixedMode || fixedPicture) return;
+        Directory.CreateDirectory(Path.GetDirectoryName(file));
+        File.WriteAllLines(file, new[] { Mode, Picture });
+        Graphics = Backends[graphics.SelectedIndex];
+        File.WriteAllText(Path.Combine(Path.GetDirectoryName(file), "graphics-api.txt"), Graphics ?? "");
+        Scale = Scales[scales.SelectedIndex];
+        File.WriteAllText(Path.Combine(Path.GetDirectoryName(file), "render-scale.txt"), Scale ?? "");
+    }
+
+    internal string SelectDisc(string previous, string title, string filter)
+    {
+        Application.EnableVisualStyles();
+        using (var form = new Form { Text = title, StartPosition = FormStartPosition.CenterScreen,
+            FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false,
+            AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, AutoScaleMode = AutoScaleMode.Font })
+        {
+            var panel = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, WrapContents = false,
+                Padding = new Padding(14), AutoSize = true, Dock = DockStyle.Fill };
+            form.Controls.Add(panel);
+            panel.Controls.Add(new Label { Text = "PS2 disc image", AutoSize = true });
+            var path = new TextBox { Text = previous, Width = 340 };
+            panel.Controls.Add(path);
+            var browse = new Button { Text = "Browse...", Width = 110, Height = 30 };
+            browse.Click += delegate {
+                using (var picker = new OpenFileDialog { Title = title, Filter = filter, RestoreDirectory = true })
+                {
+                    if (File.Exists(path.Text)) picker.FileName = path.Text;
+                    if (picker.ShowDialog(form) == DialogResult.OK) path.Text = picker.FileName;
+                }
+            };
+            panel.Controls.Add(browse);
+            Attach(panel);
+            var play = new Button { Text = "Play", Width = 340, Height = 36 };
+            play.Click += delegate {
+                string value = path.Text.Trim().Trim('"');
+                string ext = Path.GetExtension(value).ToLowerInvariant();
+                if (File.Exists(value) && (ext == ".iso" || (ext == ".chd" && filter.Contains("*.chd"))))
+                {
+                    path.Text = value;
+                    form.DialogResult = DialogResult.OK;
+                }
+                else MessageBox.Show(form, "Choose an existing disc image.", title);
+            };
+            panel.Controls.Add(play);
+            form.AcceptButton = play;
+            if (form.ShowDialog() != DialogResult.OK) return null;
+            Accept();
+            return path.Text;
+        }
     }
 }

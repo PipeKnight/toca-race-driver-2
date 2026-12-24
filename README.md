@@ -2,6 +2,30 @@
 
 [Android ARM64 development builds](android/README.md) target SLES-52638 v1.02. Android race and audio acceptance is still open.
 
+## Changes in v1.0.20
+
+[Release files](https://github.com/PipeKnight/toca-race-driver-2/releases/tag/v1.0.20)
+
+Starting at 6× or 8× now prepares the 4× shaders before racing. Switching down to 4× can also keep the image transfer on the GPU on supported Windows NVIDIA systems. This trades a little more startup work for a shorter pause during the race.
+
+If the starting grid still slows down at 6×, try 4×. Your chosen scale stays under your control. [Laguna Seca test results](https://github.com/PipeKnight/toca-race-driver-2/blob/v1.0.20/docs/ultra-step-down.md)
+
+## Changes in v1.0.19
+
+[Release files](https://github.com/PipeKnight/toca-race-driver-2/releases/tag/v1.0.19)
+
+The Windows launcher uses an accelerated SDL window copy from the first launch when you choose Vulkan at 1× or 2×. Vulkan still renders the scene. An explicit `--presentation standard` or `--presentation sdl` overrides this choice. Low Spec and single-threaded runs keep their existing behavior.
+
+On the PAL Laguna Seca Mustang grid, dropping the render scale from 6× to 4× restored near-50 FPS on the test PC. If your sound stretches, try lowering the scale first. The standalone disc picker now saves the render scale and graphics API.
+
+Edge smoothing now accounts for the area covered by each output pixel when downscaling. The standalone Windows disc picker remembers your graphics API and render scale.
+
+## Changes in v1.0.18
+
+[Release files](https://github.com/PipeKnight/toca-race-driver-2/releases/tag/v1.0.18)
+
+The runtime now handles common linear transfers and repeated row fills more efficiently. New optional audio diagnostics distinguish inactive voices from voices running at zero register volume. These changes do not guarantee higher frame rates. The standalone Windows disc picker now remembers fullscreen or windowed mode and the race camera, 16:9 request or original 4:3 setting. A standalone play launch with --disc uses these preferences, initially fullscreen with a wide race camera. Explicit display flags override the defaults. Managed and direct launches keep their own settings.
+
 ## Changes in v1.0.17
 
 [Release files](https://github.com/PipeKnight/toca-race-driver-2/releases/tag/v1.0.17)
@@ -116,6 +140,8 @@ Open **F1 → Reset picture filters** and confirm the reset to restore the defau
 If loud sounds crackle, try **F1 → Mix headroom**. Start with 3 dB and raise it to 6, 9 or 12 dB if needed. Higher values make the whole mix quieter so peaks have more room before clipping. The change takes effect on resume and is saved as `mix_headroom_db` in `keys.ini`. Choose 0 dB for original volume. This setting cannot restore distortion in the original recording or prevent stalls.
 
 The audio player can slow down sooner when a frame blocks sound production. It shortens the search for matching audio samples when the buffer is nearly empty and reduces the extra latency after a stall. This helps with brief interruptions. A long graphics or disk stall can still cause silence.
+
+In a standalone Windows build from this branch, the disc picker also remembers **Render scale** and **Graphics API**. Start with **Use game settings** and **Automatic**. If the race slows down and the sound stretches, lower the scale first. Compare graphics APIs at the same scale. The picker also saves these choices for standalone `--disc` launches. Explicit options or environment settings take precedence. RecompLauncher keeps its own settings.
 
 If Direct3D 12 stalls on Windows, try **Graphics API → Vulkan** in RecompLauncher or pass `--graphics-api vulkan`. The Windows executable also accepts `--graphics-api dx12`. Choose Automatic to restore the usual platform behavior. A command-line choice of `--graphics-api auto` clears an inherited backend preference. The Linux launcher accepts `auto` and `vulkan`. Try the same car and track before comparing the two APIs.
 
