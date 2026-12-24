@@ -1,5 +1,6 @@
 [CmdletBinding()]
 param(
+    [string]$LauncherAssembly,
     [Parameter(Mandatory)][string]$Disc,
     [Parameter(Mandatory)][string]$DataDirectory,
     [Parameter(Mandatory)][string]$SetupDirectory,
@@ -67,9 +68,7 @@ function Install-Backend {
                 }
             }
         }
-        $LASTEXITCODE = 0
-        & (Join-Path $stagedSource 'scripts\portable.ps1') -Dir $toolchain
-        if ($LASTEXITCODE -ne 0) { throw 'The portable toolchain setup failed.' }
+        Initialize-VerifiedTools $toolchain (Join-Path $stagedSource 'scripts/portable.ps1') $LauncherAssembly
         $git = Join-Path $toolchain 'mingit\cmd\git.exe'
         foreach ($name in 'GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_COMMON_DIR') {
             [Environment]::SetEnvironmentVariable($name, $null, 'Process')
@@ -89,12 +88,6 @@ function Install-Backend {
 }
 
 function Build-Runner([string]$DiscPath, [string]$Game, [switch]$ReaderOnly) {
-    if (!(Test-Path -LiteralPath $compiler -PathType Leaf) -or !(Test-Path -LiteralPath $envScript -PathType Leaf)) {
-        $LASTEXITCODE = 0
-        & (Join-Path $backend 'scripts\portable.ps1') -Dir $toolchain
-        if ($LASTEXITCODE -ne 0) { throw 'The portable toolchain setup failed.' }
-    }
-
     if ($toolchain -match '[[\]]') {
         # Escape brackets in the pinned CMake release's compiler-module glob.
         $module = Join-Path $toolchain 'cmake\share\cmake-4.4\Modules\CMakeCompilerIdDetection.cmake'
@@ -150,6 +143,9 @@ try {
     if ($SetupOnly) { Write-Output 'progress 0.05 Preparing the local tools' }
     [void][IO.Directory]::CreateDirectory($setup)
     $lock = [IO.File]::Open((Join-Path $setup '.rd2-setup.lock'), 'OpenOrCreate', 'ReadWrite', 'None')
+    $helperPath = Join-Path $PSScriptRoot 'VerifiedTools.ps1'
+    if ($PSVersionTable.PSVersion.Major -le 5) { $helperPath = [Management.Automation.WildcardPattern]::Escape($helperPath) }
+    . $helperPath
     $setupTemp = Join-Path $setup 'temp'
     [void][IO.Directory]::CreateDirectory($setupTemp)
     $env:TEMP = $setupTemp
@@ -157,6 +153,8 @@ try {
     if (!(Test-Path -LiteralPath $backend -PathType Container)) {
         if ($Direct) { throw 'This build is incomplete. Run once without --direct.' }
         Install-Backend
+    } else {
+        Initialize-VerifiedTools $toolchain (Join-Path $backend 'scripts/portable.ps1') $LauncherAssembly -ReadOnly:$Direct
     }
     if ([IO.Path]::GetExtension($discPath) -ieq '.chd') {
         $reader = Join-Path $backend 'build\dvd-reader\ps2dvdread.exe'

@@ -32,6 +32,7 @@ $response = Join-Path $stage 'compiler.rsp'
 $stagedExe = Join-Path $stage $exeName
 $backendInfo = Join-Path $stage 'WindowsBackend.json'
 $resources = [ordered]@{
+    'support/VerifiedTools.ps1' = (Join-Path $PSScriptRoot 'VerifiedTools.ps1')
     'support/Launch-Windows.ps1' = (Join-Path $PSScriptRoot 'Launch-Windows.ps1')
     'support/Inspect-GameDisc.py' = (Join-Path $PSScriptRoot 'Inspect-GameDisc.py')
     'support/Run-PreparedWindows.py' = (Join-Path $PSScriptRoot 'Run-PreparedWindows.py')
@@ -62,6 +63,7 @@ try {
     foreach ($resource in $resources.GetEnumerator()) {
         $options += "/resource:`"$($resource.Value)`",$($resource.Key),private"
     }
+    $options += '"' + (Join-Path $PSScriptRoot 'ToolIntegrity.cs') + '"'
     $options += '"' + (Join-Path $PSScriptRoot 'RaceDriver2Recomp.cs') + '"'
     [IO.File]::WriteAllLines($response, [string[]]$options, [Text.Encoding]::UTF8)
     & $compiler "@$response"
