@@ -1,5 +1,17 @@
 # TOCA Race Driver 2 PS2 recompilation
 
+## Changes in v1.0.22
+
+[Release files](https://github.com/PipeKnight/toca-race-driver-2/releases/tag/v1.0.22)
+
+At higher internal resolutions the renderer can now group more small indexed sprites. In the PAL Mustang Challenge grid test at Laguna Seca, fewer video memory copies improved 6× throughput. First presentation can still pause. Use a lower scale if the race runs slowly.
+
+On NVIDIA GPUs, loading a native-resolution checkpoint at 6× or 8× now transfers the original image once and expands it on the GPU. This reduces the time and memory needed to restore the picture.
+
+The audio queue can now keep playing through a brief stall even when the game is already below full speed. This reduces short gaps in the sound. Sustained slowdowns can still interrupt playback.
+
+On Windows, choose **Skip this screen next time** in the portable disc picker. Hold **Shift** when opening the EXE to change settings or select another disc. If the image moves, the picker opens again.
+
 ## Changes in v1.0.21
 
 [Release files](https://github.com/PipeKnight/toca-race-driver-2/releases/tag/v1.0.21)

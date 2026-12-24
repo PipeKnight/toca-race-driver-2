@@ -1,0 +1,20 @@
+--- a/runtime/src/gs/gpu/gpu.cpp
++++ b/runtime/src/gs/gpu/gpu.cpp
+@@ -6191,6 +6191,17 @@
+                     }
+     if (from == to && vram.size() == words * to) {
+         wgpuQueueWriteBuffer(g_queue, g_vram, 0, vram.data(), vram.size() * 4);
++    } else if (from == 1 && vram.size() == words && g_scale >= 6 && g_scratch && g_group &&
++               g_vendor_id == 0x10de && !g_live && !hw::enabled() && !stat::g_on && !hwcache::g_on &&
++               !g_bench.configured && !g_tex_overrides_enabled && !g_tex_dump_enabled &&
++               os::env("PS2_GS_SHADER").empty() && os::env("PS2_GPU_SCALE_COPY") != "0" &&
++               os::env("PS2_GPU_RESTORE") != "0") {
++        // The large scale allocation already supports CopyDst on scratch.
++        // Upload the native words once and expand them in the existing resolve shader.
++        wgpuQueueWriteBuffer(g_queue, g_scratch, 0, vram.data(), kMemorySize);
++        dispatch_linear(kResolve, g_copy_words, push_params({0x80000000u}));
++        submit();
++        std::fprintf(stderr, "[gpu] Restored native VRAM on device at %ux\n", g_scale);
+     } else {
+         std::vector<std::uint32_t> layers(words * to);
+         for (std::size_t w = 0; w < words; ++w)

@@ -1,0 +1,16 @@
+--- a/runtime/src/gs/gpu/gpu.cpp
++++ b/runtime/src/gs/gpu/gpu.cpp
+@@ -5679,8 +5679,12 @@
+                     // Keep the original mip and snapshot data. Only relax the
+                     // batch boundary when the word and depth tests both pass.
+                     static const bool batch_base = os::env("PS2_BATCH_BASE_SPRITES") != "0";
++                    // An indexed sprite reads whole 32-bit words even at
++                    // higher scales. sprite_taps bounds all subpixel reads.
++                    // Keep the exact word and depth tests before joining.
++                    const bool indexed = setup[3] == PSMCT32 && setup[14] == PSMT8;
+                     const bool base_only = !cache.mip_top ||
+-                        (batch_base && g_scale == 1 && !g_live && !hw::enabled() &&
++                        (batch_base && (g_scale == 1 || indexed) && !g_live && !hw::enabled() &&
+                          fst && region_repeat(setup) && (cache.mip[0] & 0x08000000u) &&
+                          (flags & 16384u) && (cache.mip[0] & 16u));
+                     if (!exact_ok || !base_only || !exact_join()) {
