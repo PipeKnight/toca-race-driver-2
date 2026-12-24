@@ -19,7 +19,7 @@ using System.Windows.Forms;
 
 internal static class RaceDriver2Recomp
 {
-    internal const string Version = "1.0.20";
+    internal const string Version = "1.0.22";
     private const string SupportPrefix = "support/";
 
     private const string Usage =
@@ -195,7 +195,7 @@ internal static class RaceDriver2Recomp
             disc = File.ReadAllText(remembered).Trim();
         if (args.Length == 0 && portable && Environment.UserInteractive && !Console.IsInputRedirected)
         {
-            disc = screen.SelectDisc(disc, "TOCA Race Driver 2", "DVD images (*.iso;*.chd)|*.iso;*.chd");
+            disc = screen.SelectDisc(disc, "TOCA Race Driver 2", "DVD images (*.iso;*.chd)|*.iso;*.chd", portable && args.Length == 0);
             if (disc == null) return 0;
         }
         if (String.IsNullOrEmpty(disc) || !File.Exists(disc)) throw new ArgumentException("Provide your disc path with --disc.");
@@ -224,6 +224,7 @@ internal static class RaceDriver2Recomp
             throw new IOException("This build is not prepared. Run once without --direct to set up the game.");
 
         string python = Path.Combine(setup, "tools", "python", "python.exe");
+        if (direct) ToolIntegrity.Verify(Path.Combine(setup, "tools"));
         if (direct && !File.Exists(python)) throw new IOException("Run --prepare before using --direct.");
         string support = PrepareSupport(data, direct);
         var command = new List<string>();
@@ -238,7 +239,8 @@ internal static class RaceDriver2Recomp
         {
             program = Path.Combine(powershellHome, "powershell.exe");
             command.AddRange(new[] { "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "RemoteSigned",
-                "-File", Path.Combine(support, "Launch-Windows.ps1") });
+                "-File", Path.Combine(support, "Launch-Windows.ps1"),
+                "-LauncherAssembly", typeof(RaceDriver2Recomp).Assembly.Location });
         }
         command.AddRange(new[] { "-Disc", disc, "-DataDirectory", data, "-SetupDirectory", setup });
         if (setupOnly) command.Add("-SetupOnly");
@@ -325,7 +327,7 @@ internal static class RaceDriver2Recomp
         if (MatchesSupportFile(file, contents)) return;
 
         Directory.CreateDirectory(Path.GetDirectoryName(file));
-        string temporary = file + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        string temporary = Path.Combine(Path.GetDirectoryName(file), Guid.NewGuid().ToString("N") + ".tmp");
         try
         {
             File.WriteAllBytes(temporary, contents);
@@ -472,8 +474,32 @@ internal sealed class DiscDisplay
         File.WriteAllText(Path.Combine(Path.GetDirectoryName(file), "render-scale.txt"), Scale ?? "");
     }
 
-    internal string SelectDisc(string previous, string title, string filter)
+    string QuickFile { get { return Path.Combine(Path.GetDirectoryName(file), "quick-play.txt"); } }
+
+    // Only skip the form. Keep the same disc checks, runner selection and update path.
+    internal bool CanResume(string previous, bool shift, bool allowChd)
     {
+        if (shift || String.IsNullOrEmpty(previous) || !File.Exists(QuickFile)) return false;
+        if (!previous.EndsWith(".iso", StringComparison.OrdinalIgnoreCase) &&
+            !(allowChd && previous.EndsWith(".chd", StringComparison.OrdinalIgnoreCase))) return false;
+        try {
+            return String.Equals(File.ReadAllText(QuickFile), previous, StringComparison.OrdinalIgnoreCase)
+                && File.Exists(previous);
+        }
+        catch (IOException) { return false; }
+        catch (UnauthorizedAccessException) { return false; }
+    }
+
+    internal void RememberChoice(string path, bool enabled)
+    {
+        if (enabled || File.Exists(QuickFile))
+            File.WriteAllText(QuickFile, enabled ? Path.GetFullPath(path) : "");
+    }
+
+    internal string SelectDisc(string previous, string title, string filter, bool quickAllowed)
+    {
+        bool resume = quickAllowed && CanResume(previous, false, filter.Contains("*.chd"));
+        if (resume && (Control.ModifierKeys & Keys.Shift) == 0) return previous;
         Application.EnableVisualStyles();
         using (var form = new Form { Text = title, StartPosition = FormStartPosition.CenterScreen,
             FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false,
@@ -495,6 +521,9 @@ internal sealed class DiscDisplay
             };
             panel.Controls.Add(browse);
             Attach(panel);
+            var quick = new CheckBox { Text = "Skip this screen next time (hold Shift for settings)",
+                                       AutoSize = true, Checked = resume };
+            if (quickAllowed) panel.Controls.Add(quick);
             var play = new Button { Text = "Play", Width = 340, Height = 36 };
             play.Click += delegate {
                 string value = path.Text.Trim().Trim('"');
@@ -510,6 +539,7 @@ internal sealed class DiscDisplay
             form.AcceptButton = play;
             if (form.ShowDialog() != DialogResult.OK) return null;
             Accept();
+            if (quickAllowed) RememberChoice(path.Text, quick.Checked);
             return path.Text;
         }
     }
