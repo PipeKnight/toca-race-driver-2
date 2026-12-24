@@ -59,7 +59,7 @@ try {
     [IO.File]::WriteAllText($backendInfo, ($info | ConvertTo-Json))
     $resources['support/WindowsBackend.json'] = $backendInfo
 
-    $options = @('/nologo', '/optimize+', '/target:exe', '/platform:x64', '/reference:System.Windows.Forms.dll', "/out:`"$stagedExe`"")
+    $options = @('/nologo', '/optimize+', '/target:exe', '/platform:x64', '/reference:System.Windows.Forms.dll', "/out:`"$stagedExe`"", "/win32icon:`"$(Join-Path $root 'store-art/icon.ico')`"")
     foreach ($resource in $resources.GetEnumerator()) {
         $options += "/resource:`"$($resource.Value)`",$($resource.Key),private"
     }
