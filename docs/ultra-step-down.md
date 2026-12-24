@@ -29,3 +29,11 @@ All four image pairs matched. Only the first control ran out of audio.
 The runs shared a driver cache. They show a reduction in the tested pause
 and do not isolate the cost of each optimization. Sustained 6× frame rate
 is a separate issue. The 8× and Direct3D 12 paths need separate timing.
+
+## Sustained rendering at increased scale
+
+Laguna Seca repeatedly draws small indexed sprites into a 32-bit target. When fixed UVs, region repeat, magnification and negative fixed LOD bias select only the base texture, the renderer can batch the draws at higher scales too. The exact word and depth overlap checks still apply. The live and hardware paths are excluded. To compare with the earlier policy at 2× and above, set PS2_BATCH_BASE_SPRITES=0 for one run and then unset it. Run scripts/check_indexed_feedback.py against the prepared runtime/src/gs/gpu/gpu.cpp with a C++17 compiler.
+
+Repeat the Mustang Challenge grid at Laguna Seca on PAL, at fixed scale and with the same warm game caches. For the 2× Vulkan capture, fields 5690, 5900, 6100 and 6300 matched byte for byte. Snapshot dispatches fell from 625,940 to 6,336 over 815 submissions. These are counts of GPU operations, not wall time.
+
+Without captures, exclude the first 40 fields and measure the next 770. On Windows with an RTX 4070, the two 6× Vulkan runs changed from 42.8 to 45.0 and 38.8 to 43.1 fields/s. Direct3D 12 changed from 33.6 to 43.9. Initial presentation can still stall. The first 40 fields included a 183 ms wait on the updated Direct3D 12 run. The runs do not establish locked 50 Hz or full race stability.
