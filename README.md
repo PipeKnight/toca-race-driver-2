@@ -1,5 +1,17 @@
 # TOCA Race Driver 2 PS2 recompilation
 
+## Changes in v1.0.23
+
+[Release files](https://github.com/PipeKnight/toca-race-driver-2/releases/tag/v1.0.23)
+
+When RecompLauncher starts the game on Windows, no empty console window stays beside it any more. The console can still flash for a moment at the start. The launcher profile now also says that **Play** opens the game directly.
+
+After a save, the copy of the memory card is prepared over several frames instead of all at once. This is meant to shorten the pause that can follow a save.
+
+The Windows, Linux and macOS packages now carry the same icon as the Quiver page.
+
+Setup runs once more after this update. Your disc and saves stay in place.
+
 ## Changes in v1.0.22
 
 [Release files](https://github.com/PipeKnight/toca-race-driver-2/releases/tag/v1.0.22)
