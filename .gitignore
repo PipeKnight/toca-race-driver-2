@@ -1,4 +1,7 @@
 /local/
+*.apk
+*.p12
+*.jks
 /.tools/
 /build/
 __pycache__/
