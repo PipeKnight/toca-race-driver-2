@@ -1,10 +1,10 @@
 # Linux native probe
 
-The Linux build uses the same [PAL reference disc](windows-probe.md) and [pinned backend source archive](https://github.com/exoteric33/ps2-native-recomp/releases/download/v0.0.5/ps2-native-recomp-v0.0.5.zip) as the Windows build. The probe was built with Clang 18, CMake, Ninja, Git, Python 3, the SDL2 development files, and the backend's Vulkan dependencies on Ubuntu 24.04 x86-64.
+The Linux build uses the same [PAL reference disc](windows-probe.md) and ps2nr archive exported with `python scripts/ps2nr_sdk.py local/backend.zip` as the Windows build. The probe was built with Clang 18, CMake, Ninja, Git, Python 3, the SDL2 development files, and the backend's Vulkan dependencies on Ubuntu 24.04 x86-64.
 
 ```bash
 disc='/path/to/DTM Race Driver 2.iso'
-source='/path/to/ps2-native-recomp-v0.0.5.zip'
+source='local/backend.zip'
 bash scripts/Build-LinuxProbe.sh "$disc" "$source"
 
 runner=local/linux/ps2-native-recomp-0.0.5/build/native-rd2-sles-52638/ps2run

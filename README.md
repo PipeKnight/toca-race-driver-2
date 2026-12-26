@@ -1,5 +1,15 @@
 # TOCA Race Driver 2 PS2 recompilation
 
+## ps2nr SDK build
+
+Keep a local checkout of `PipeKnight/ps2nr` beside this repository or set
+`PIPEKNIGHT_PS2_SOURCE` to its path. Git and Python 3.10+ are required to export the SDK.
+Run `python scripts/ps2nr_sdk.py local/backend.zip` to create and check the archive for this game.
+The helper pins `e5728d994ca47bf59c842d82a982723facb08b56` and verifies SHA-256. The SDK includes the game profile;
+skip the historical patch series. Original PS2 runtime by exoteric33 and contributors,
+adapted for this game by PipeKnight. Earlier release and gameplay notes refer to their
+respective builds.
+
 ## Changes in v1.0.22
 
 [Release files](https://github.com/PipeKnight/toca-race-driver-2/releases/tag/v1.0.22)
@@ -171,7 +181,7 @@ Setup checks the cached libraries again after a failed repair, including empty f
 
 This project uses static recompilation to run the PS2 release of TOCA Race Driver 2 from the player's own disc on a modern computer. The initial reference is the PAL DTM Race Driver 2 disc, `SLES-52638` version `1.02`.
 
-The Windows 11 probe builds with the pinned [ps2-native-recomp v0.0.5 backend](https://github.com/exoteric33/ps2-native-recomp/releases/tag/v0.0.5). It completed the opening Hockenheimring event and both laps of the Road America career round on Direct3D 12 with recorded pad input. A cold launch restored the next round at Laguna Seca. The Road America replay also saved and loaded after restart. See the [Windows build and verification notes](docs/windows-probe.md) and [test plan](PLAN.md).
+An earlier Windows 11 probe completed the opening Hockenheimring event and both laps of the Road America career round on Direct3D 12 with recorded pad input. A cold launch restored the next round at Laguna Seca. The Road America replay also saved and loaded after restart. See the [Windows build and verification notes](docs/windows-probe.md) and [test plan](PLAN.md).
 
 The Windows release packages setup as one portable executable. [Download the Windows x64 EXE](https://github.com/PipeKnight/toca-race-driver-2/releases/latest/download/RaceDriver2Recomp-Windows-x64.exe) · [First-run instructions](docs/windows-preview.md)
 

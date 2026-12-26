@@ -15,3 +15,7 @@ __pycache__/
 *.inputs
 [sS][lL][eE][sS]_526.38
 [sS][yY][sS][tT][eE][mM].[cC][nN][fF]
+
+# ps2nr source checkout and SDK exports
+/.ps2nr/
+/ps2nr-sdk.zip

@@ -14,8 +14,8 @@ if [[ $# -eq 3 ]]; then
 fi
 root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 work="$root/local/linux"
-backend="$work/ps2-native-recomp-0.0.5"
-archive_hash=cc2c7478463a967a80d058feac9359efce74683aee8805e5e8fa4ad1c8c84cd0
+backend="$work/ps2-native-recomp-e5728d994ca47bf59c842d82a982723facb08b56"
+archive_hash=f462f3134b623dd65f8a9a791d790555b55819f1aa7788265910c36ebeee589c
 elf_hash=64457f06ef5331e2627e14b694607fbed9d455f263a3d9e614b69490af4b6ceb
 printf '%s  %s\n' "$archive_hash" "$archive" | sha256sum --check --status
 mkdir -p -- "$work/temp"

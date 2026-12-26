@@ -8,13 +8,13 @@
 | ISO SHA-256 | `98b1b77992f7b091b99129060e35e515903ed91fa5ed68007d51038f8af43bdc` |
 | ELF SHA-256 | `64457f06ef5331e2627e14b694607fbed9d455f263a3d9e614b69490af4b6ceb` |
 
-Use the [v0.0.5 source ZIP](https://github.com/exoteric33/ps2-native-recomp/releases/download/v0.0.5/ps2-native-recomp-v0.0.5.zip). The build script checks its SHA-256 before extraction. Prepare an upstream Windows toolchain with `scripts/portable.ps1` from that release and use the resulting directory containing `env.ps1`. An existing toolchain prepared for the same backend release can be reused. `-DependencyCache` optionally reuses existing SDL2, wgpu-native, and DXC files from an upstream `third_party` directory.
+Use the ps2nr archive exported with `python scripts/ps2nr_sdk.py local/backend.zip`. The build script checks its SHA-256 before extraction. Prepare an upstream Windows toolchain with `scripts/portable.ps1` from this archive and use the resulting directory containing `env.ps1`. An existing toolchain prepared for the same backend release can be reused. `-DependencyCache` optionally reuses existing SDL2, wgpu-native, and DXC files from an upstream `third_party` directory.
 
 Run this in a dedicated PowerShell session from the repository root.
 
 ```powershell
 $disc = 'C:/Discs/DTM Race Driver 2.iso'
-$source = 'C:/Tools/ps2-native-recomp-v0.0.5.zip'
+$source = 'local/backend.zip'
 $toolchain = 'C:/Tools/ps2-native-recomp-0.0.5/tools/portable'
 ./scripts/Build-WindowsProbe.ps1 -Disc $disc -BackendArchive $source -PortableToolchain $toolchain
 ```
