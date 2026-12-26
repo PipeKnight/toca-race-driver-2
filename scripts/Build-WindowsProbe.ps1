@@ -14,11 +14,11 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $local = Join-Path $root 'local'
-$backend = Join-Path $local 'ps2-native-recomp-6753caa7e348e86d3a47f1337602522bc476d17e'
+$backend = Join-Path $local 'ps2-native-recomp-ead305f033643cf9d3239cf90acc2fb676a5052e'
 $archive = (Resolve-Path -LiteralPath $BackendArchive).Path
 $discPath = (Resolve-Path -LiteralPath $Disc).Path
 $environment = Join-Path (Resolve-Path -LiteralPath $PortableToolchain).Path 'env.ps1'
-$archiveHash = 'E26E1ABCF48CB087FBE246B6A2013410A3D2131B4D490211799171E5FDBD6E04'
+$archiveHash = '15D3633F32F55C538BE018A91B246F9538B82C9C04998D14D8957A6C488D1893'
 if ((Get-FileHash -LiteralPath $archive).Hash -ne $archiveHash) {
     throw 'The ps2nr backend archive SHA-256 does not match.'
 }
