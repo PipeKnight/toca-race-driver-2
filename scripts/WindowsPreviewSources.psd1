@@ -5,10 +5,10 @@
     GameArchive = 'RD2'
     GamePrefix = 'rd2'
     Backend = @{
-        File = 'ps2-native-recomp-e5728d994ca47bf59c842d82a982723facb08b56.zip'
+        File = 'ps2-native-recomp-6753caa7e348e86d3a47f1337602522bc476d17e.zip'
         Repository = 'PipeKnight/ps2nr'
-        SHA256 = 'F462F3134B623DD65F8A9A791D790555B55819F1AA7788265910C36EBEEE589C'
-        Directory = 'ps2-native-recomp-e5728d994ca47bf59c842d82a982723facb08b56'
+        SHA256 = 'E26E1ABCF48CB087FBE246B6A2013410A3D2131B4D490211799171E5FDBD6E04'
+        Directory = 'ps2-native-recomp-6753caa7e348e86d3a47f1337602522bc476d17e'
     }
     Chd = @{
         File = 'libchdr-v0.3.0.tar.gz'
