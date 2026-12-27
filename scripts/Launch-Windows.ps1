@@ -213,6 +213,8 @@ try {
     }
     if (!$env:PS2_EXACT_GS_READS) { $env:PS2_EXACT_GS_READS = '1' }
     $env:PS2_VU_CXX = $compiler
+    # button layouts of controllers that SDL does not know
+    if (!$env:PS2_PAD_LIST) { $env:PS2_PAD_LIST = Join-Path $PSScriptRoot 'third_party/gamecontrollerdb/gamecontrollerdb.txt' }
     if (!$env:PS2_EE_LIVE) { $env:PS2_EE_LIVE = Join-Path $runtimeCache 'ee' }
     if (!$env:PS2_VU_LIVE) { $env:PS2_VU_LIVE = Join-Path $runtimeCache 'vu' }
     if ($env:RECOMPLAUNCHER -eq '1' -and !$env:PS2_RECORD) { $env:PS2_RECORD = '0' }

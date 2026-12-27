@@ -82,6 +82,11 @@
         'ps2-native-recomp-z-zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-audio-pace.patch'
         'ps2-native-recomp-z-zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-restore-native.patch'
         'ps2-native-recomp-zz-depth-probe.patch'
+        'ps2-native-recomp-zzz-1-full-screen-guard.patch'
+        'ps2-native-recomp-zzz-2-pad-layout.patch'
+        'ps2-native-recomp-zzz-3-pad-ports.patch'
+        'ps2-native-recomp-zzz-4-pad-list.patch'
+        'ps2-native-recomp-zzz-5-no-sdl-picture.patch'
     )
     DependencyArchives = @(
         'busybox-w64u-FRP-6075-g169694ebd.exe'
