@@ -263,4 +263,4 @@ The button layouts of controllers that SDL does not know come from the community
 
 ## Android
 
-[Android ARM64 development builds](android/README.md) target SLES-52638 v1.02. Android race and audio acceptance is still open.
+The [Android version](https://github.com/PipeKnight/toca-race-driver-2/releases/tag/v1.1.0) is for 64-bit ARM phones with Android 9 or later and Vulkan, and takes only SLES-52638 v1.02. Version 1.1.0 passed its acceptance on 28 December 2026 on one phone, a Xiaomi 13 Ultra. Other phones are untested. [How it is built](android/README.md).
