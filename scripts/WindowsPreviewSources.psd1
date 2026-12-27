@@ -89,6 +89,9 @@
         'ps2-native-recomp-zzz-4-pad-list.patch'
         'ps2-native-recomp-zzz-5-no-sdl-picture.patch'
         'ps2-native-recomp-zzz-6-no-software-card.patch'
+        'ps2-native-recomp-zzzz-1-start-hint.patch'
+        'ps2-native-recomp-zzzz-2-slow-seconds.patch'
+        'ps2-native-recomp-zzzz-3-driving-keys.patch'
     )
     DependencyArchives = @(
         'busybox-w64u-FRP-6075-g169694ebd.exe'
