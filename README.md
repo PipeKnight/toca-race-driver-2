@@ -223,4 +223,4 @@ Upstream code retains its [original notice](patches/LICENSE). Third-party librar
 
 ## Android
 
-[Android ARM64 development builds](android/README.md) target SLES-52638 v1.02. Android race and audio acceptance is still open.
+The Android version is for 64-bit ARM phones with Android 9 or later and Vulkan, and takes only SLES-52638 v1.02. Version 1.1.0 passed its [acceptance](android/README.md#acceptance-before-release) on 28 December 2026 on one phone, a Xiaomi 13 Ultra. Other phones are untested.
