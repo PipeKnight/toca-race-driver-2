@@ -192,6 +192,14 @@ try {
         & (Join-Path $toolchain 'python\python.exe') -B -I (Join-Path $PSScriptRoot 'Warm-Hockenheim.py') @warmArgs
         if ($LASTEXITCODE) { Write-Warning 'Hockenheimring warm-up failed. Live compilation remains available.' }
     }
+    if (!$Direct) {
+        # The graphics driver compiles the shaders now and not behind a black window. Its result never stops the setup.
+        $cardArgs = @('--disc', $discPath, '--runner', $runner, '--compiler', $compiler, '--cache', $runtimeCache,
+            '--revision', $patchHash, '--video', $identity.video)
+        if ($SetupOnly) { $cardArgs += '--progress' }
+        & (Join-Path $toolchain 'python\python.exe') -B -I (Join-Path $PSScriptRoot 'Warm-Card.py') @cardArgs
+        $global:LASTEXITCODE = 0
+    }
     $lock.Dispose()
     $lock = $null
 
