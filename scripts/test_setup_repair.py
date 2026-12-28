@@ -30,6 +30,7 @@ class CacheTest(unittest.TestCase):
                     with self.assertRaises(OSError):
                         stage.warm(args)
                     env = start.call_args.args[2]
+            self.assertEqual(env["PS2_PREWARM_STANDARD"], "0")
             self.assertEqual(env["PS2_GPU_BACKEND"], "vulkan")
             self.assertFalse(marker.exists())
             self.assertFalse(list(root.rglob("*.ps2")))

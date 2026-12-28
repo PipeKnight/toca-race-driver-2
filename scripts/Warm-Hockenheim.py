@@ -57,6 +57,8 @@ def warm(args):
         env = {key: value for key, value in os.environ.items()
                if not key.upper().startswith(("PS2_", "SDL_")) or key.upper() in ("PS2_DVD_READER", "PS2_GPU_BACKEND")}
         env.update(PS2_VU_CXX=str(args.compiler), PS2_VU_LIVE=str(staging),
+                   # Warm-Card prepares the other scales separately for the graphics driver.
+                   PS2_PREWARM_STANDARD="0",
                    PS2_VU_LIVE_DRAIN="1", PS2_EE_LIVE="0", TEMP=directory, TMP=directory)
 
         # Create a disposable career with autosave disabled and enter the opening DTM event.
