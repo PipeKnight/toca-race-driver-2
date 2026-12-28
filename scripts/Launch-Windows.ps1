@@ -192,6 +192,14 @@ try {
         & (Join-Path $toolchain 'python\python.exe') -B -I (Join-Path $PSScriptRoot 'Warm-Hockenheim.py') @warmArgs
         if ($LASTEXITCODE) { Write-Warning 'Hockenheimring warm-up failed. Live compilation remains available.' }
     }
+    if (!$Direct) {
+        # The graphics driver compiles the shaders now and not behind a black window. Its result never stops the setup.
+        $cardArgs = @('--disc', $discPath, '--runner', $runner, '--compiler', $compiler, '--cache', $runtimeCache,
+            '--revision', $patchHash, '--video', $identity.video)
+        if ($SetupOnly) { $cardArgs += '--progress' }
+        & (Join-Path $toolchain 'python\python.exe') -B -I (Join-Path $PSScriptRoot 'Warm-Card.py') @cardArgs
+        $global:LASTEXITCODE = 0
+    }
     $lock.Dispose()
     $lock = $null
 
@@ -213,6 +221,8 @@ try {
     }
     if (!$env:PS2_EXACT_GS_READS) { $env:PS2_EXACT_GS_READS = '1' }
     $env:PS2_VU_CXX = $compiler
+    # button layouts of controllers that SDL does not know
+    if (!$env:PS2_PAD_LIST) { $env:PS2_PAD_LIST = Join-Path $PSScriptRoot 'third_party/gamecontrollerdb/gamecontrollerdb.txt' }
     if (!$env:PS2_EE_LIVE) { $env:PS2_EE_LIVE = Join-Path $runtimeCache 'ee' }
     if (!$env:PS2_VU_LIVE) { $env:PS2_VU_LIVE = Join-Path $runtimeCache 'vu' }
     if ($env:RECOMPLAUNCHER -eq '1' -and !$env:PS2_RECORD) { $env:PS2_RECORD = '0' }

@@ -28,6 +28,7 @@
     }
   ],
   "start": {
+    "opens": "game",
     "program": [
       "AppRun",
       "RaceDriver2Recomp-Windows-x64.exe",

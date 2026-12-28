@@ -37,6 +37,7 @@ $resources = [ordered]@{
     'support/Inspect-GameDisc.py' = (Join-Path $PSScriptRoot 'Inspect-GameDisc.py')
     'support/Run-PreparedWindows.py' = (Join-Path $PSScriptRoot 'Run-PreparedWindows.py')
     'support/Warm-Hockenheim.py' = (Join-Path $PSScriptRoot 'Warm-Hockenheim.py')
+    'support/Warm-Card.py' = (Join-Path $PSScriptRoot 'Warm-Card.py')
     'support/recomplauncher.json' = (Join-Path $root 'recomplauncher.json')
     'support/WindowsPreviewSources.psd1' = $manifest
     "support/sources/$($sources.Backend.File)" = $archive
@@ -44,6 +45,9 @@ $resources = [ordered]@{
 }
 foreach ($patch in $sources.Patches) { $resources["support/patches/$patch"] = Join-Path $root "patches/$patch" }
 $resources['support/LICENSE'] = Join-Path $root 'LICENSE'
+foreach ($name in 'gamecontrollerdb.txt', 'LICENSE', 'COMMIT') {
+    $resources["support/third_party/gamecontrollerdb/$name"] = Join-Path $root "third_party/gamecontrollerdb/$name"
+}
 $resources['support/patches/LICENSE'] = Join-Path $root 'patches/LICENSE'
 try {
     $keys = @($sources.Backend.SHA256, $sources.Chd.SHA256) + @($sources.Patches | ForEach-Object {

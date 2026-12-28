@@ -6,7 +6,9 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Text;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 [assembly: AssemblyTitle("TOCA Race Driver 2 Recompilation")]
@@ -19,7 +21,7 @@ using System.Windows.Forms;
 
 internal static class RaceDriver2Recomp
 {
-    internal const string Version = "1.0.22";
+    internal const string Version = "1.1.0";
     private const string SupportPrefix = "support/";
 
     private const string Usage =
@@ -50,6 +52,12 @@ internal static class RaceDriver2Recomp
         "--frame-limit COUNT Stop after this many guest frames (0 means no limit).\n" +
         "--help              Show this help message.\n" +
         "--version           Show the launcher version.";
+
+    [DllImport("kernel32.dll")]
+    private static extern uint GetConsoleProcessList(uint[] list, uint size);
+
+    [DllImport("kernel32.dll")]
+    private static extern bool FreeConsole();
 
     [STAThread]
     private static int Main(string[] args)
@@ -187,6 +195,11 @@ internal static class RaceDriver2Recomp
             }
         }
 
+        // A launcher starts the finished game: no empty console window of our own beside it. One that somebody else
+        // uses, such as a terminal, stays. (Taken from our Wangan Midnight launcher.)
+        bool quiet = direct && GetConsoleProcessList(new uint[2], 2) < 2;
+        if (quiet) FreeConsole();
+
         bool standalone = Environment.GetEnvironmentVariable("RECOMPLAUNCHER") != "1";
         bool portable = standalone && !direct && !setupOnly && !inspectDisc;
         var screen = new DiscDisplay(data, portable, display, picture, windowSize != null);
@@ -263,7 +276,10 @@ internal static class RaceDriver2Recomp
             command.Add(frameLimit.ToString(CultureInfo.InvariantCulture));
         }
 
-        var startInfo = new ProcessStartInfo(program, string.Join(" ", command.ConvertAll(Quote))) { UseShellExecute = false };
+        var startInfo = new ProcessStartInfo(program, string.Join(" ", command.ConvertAll(Quote))) {
+            UseShellExecute = false,
+            CreateNoWindow = quiet, RedirectStandardOutput = quiet, RedirectStandardError = quiet
+        };
         if (!direct) startInfo.EnvironmentVariables["PSModulePath"] = Path.Combine(powershellHome, "Modules");
         if (windowSize != null) startInfo.EnvironmentVariables["PS2_WINDOW_SIZE"] = windowSize;
         if (presentation != null)
@@ -293,6 +309,15 @@ internal static class RaceDriver2Recomp
         using (var discHandle = direct ? File.Open(disc, FileMode.Open, FileAccess.Read, FileShare.Read) : null)
         using (Process helper = Process.Start(startInfo))
         {
+            if (quiet)
+            {
+                // Without a console the messages have to be passed on to whoever started this program.
+                var said = new[] {
+                    helper.StandardOutput.BaseStream.CopyToAsync(Console.OpenStandardOutput()),
+                    helper.StandardError.BaseStream.CopyToAsync(Console.OpenStandardError())
+                };
+                try { Task.WaitAll(said); } catch (AggregateException) { }
+            }
             helper.WaitForExit();
             return helper.ExitCode;
         }
