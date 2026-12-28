@@ -58,7 +58,7 @@ has room for more programs than one: [programs.hpp](programs.hpp) says how to ad
 |---|---|---|
 | `SLES-52638` 1.02, DTM Race Driver 2 | 50 Hz | the disc of the acceptance; that image has Russian texts in place of the English ones, its boot program has the listed CRC |
 | `SLES-52637`, TOCA Race Driver 2, Europe | 50 Hz | a public list gives its program the same CRC, so it should start; not tried |
-| `SLUS-21039` 1.01, America | 60 Hz | another program with a translation of its own; menus and the start of a race checked on Linux, not yet played on a phone |
+| `SLUS-21039` 1.01, America | 60 Hz | another program with a translation of its own; played on a phone on 28 December 2026: menus, a new profile and an 8-minute race with 20 cars at full speed. In the replay after it the sound broke off for 40 seconds |
 | `SLES-52639`, Australia; `SLPM-66498`, Japan | 50 Hz; 60 Hz | program unknown |
 
 A disc with another program is refused with its serial number, version and the first eight digits of its program's SHA-256. Those are what a
