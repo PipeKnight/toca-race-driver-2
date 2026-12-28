@@ -32,7 +32,8 @@
     "program": [
       "AppRun",
       "RaceDriver2Recomp-Windows-x64.exe",
-      "RaceDriver2Recomp.exe"
+      "RaceDriver2Recomp.exe",
+      "RaceDriver2Recomp.app"
     ],
     "args": [
       "--disc",
@@ -48,7 +49,8 @@
     "program": [
       "AppRun",
       "RaceDriver2Recomp-Windows-x64.exe",
-      "RaceDriver2Recomp.exe"
+      "RaceDriver2Recomp.exe",
+      "RaceDriver2Recomp.app"
     ],
     "args": [
       "--prepare",
