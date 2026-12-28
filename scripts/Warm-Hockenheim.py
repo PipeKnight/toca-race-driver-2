@@ -19,7 +19,7 @@ def run_setup(command, work, env, log):
         stdout=output, stderr=subprocess.STDOUT, creationflags=subprocess.CREATE_NO_WINDOW,
     ) as process:
         try:
-            status = process.wait(timeout=240)
+            status = process.wait(timeout=600)  # a slow PC draws the race slowly
         except subprocess.TimeoutExpired:
             subprocess.run(
                 [str(Path(os.environ["SystemRoot"]) / "System32" / "taskkill.exe"),

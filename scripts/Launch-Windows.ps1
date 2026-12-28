@@ -185,12 +185,16 @@ try {
     }
     & (Join-Path $toolchain 'python/python.exe') -B -I (Join-Path $PSScriptRoot 'Run-PreparedWindows.py') --stage-runtime $compiler $runner
     if ($LASTEXITCODE) { throw 'Could not stage the Windows runner dependencies. Run setup again.' }
+    $readyMessage = 'progress 1 Ready to play'
     if (($SetupOnly -or $built) -and $identity.serial -eq 'SLES-52638' -and
         $identity.version -eq '1.02' -and $identity.video -eq 'PAL') {
         $warmArgs = @('--disc', $discPath, '--runner', $runner, '--compiler', $compiler, '--cache', $runtimeCache)
         if ($SetupOnly) { $warmArgs += '--progress' }
         & (Join-Path $toolchain 'python\python.exe') -B -I (Join-Path $PSScriptRoot 'Warm-Hockenheim.py') @warmArgs
-        if ($LASTEXITCODE) { Write-Warning 'Hockenheimring warm-up failed. Live compilation remains available.' }
+        if ($LASTEXITCODE) {
+            Write-Warning 'Hockenheimring warm-up failed. Live compilation remains available.'
+            $readyMessage = 'progress 1 Setup complete. Cache preparation failed. First launch will compile during play.'
+        }
     }
     if (!$Direct) {
         # The graphics driver compiles the shaders now and not behind a black window. Its result never stops the setup.
@@ -204,7 +208,7 @@ try {
     $lock = $null
 
     [IO.File]::WriteAllText((Join-Path $DataDirectory 'disc-path.txt'), $discPath)
-    if ($SetupOnly) { Write-Output 'progress 1 Ready to play'; exit 0 }
+    if ($SetupOnly) { Write-Output $readyMessage; exit 0 }
 
     $runtimeTemp = Join-Path $DataDirectory 'temp'
     [void][IO.Directory]::CreateDirectory($runtimeTemp)
