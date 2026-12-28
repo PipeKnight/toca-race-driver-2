@@ -7,6 +7,7 @@
 #pragma once
 #ifdef PERSONAL
 void register_generated_code();
+void register_generated_code_usa();
 #define TRANSLATION(name) name
 #else
 #define TRANSLATION(name) nullptr       // the preview without game code interprets
@@ -19,8 +20,9 @@ struct Program {
 };
 inline constexpr Program programs[] = {
     {"64457f06ef5331e2627e14b694607fbed9d455f263a3d9e614b69490af4b6ceb", TRANSLATION(register_generated_code)},     // SLES_526.38; a public list gives SLES_526.37 the same CRC
+    {"68d0d0e3a80e29a9b931c1a068ecd2c76d51315e541e445fb18e1e3153a26702", TRANSLATION(register_generated_code_usa)}, // SLUS_210.39
 };
 // Only editions that were tried with their own disc.
-inline constexpr char tried[] = "SLES-52638";
+inline constexpr char tried[] = "SLES-52638 or SLUS-21039";
 }
 #undef TRANSLATION
