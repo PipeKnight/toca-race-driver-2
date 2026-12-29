@@ -8,7 +8,7 @@
 +    // Compile its programs before play, without allocating a second VRAM.
 +    const bool warm_four = g_scale >= 6 && os::env("PS2_NO_VU_THREAD") != "1" &&
 +        os::env("PS2_PREWARM_STANDARD") != "0";
-     if ((regular || warm == "1" || (warm.empty() && g_scale >= 6)) && !hw::enabled() && !g_bench.configured &&
+     if ((warm == "1" || ((!g_dx12_compiler || std::strcmp(g_dx12_compiler, "FXC") != 0) && (regular || (warm.empty() && g_scale >= 6)))) && !hw::enabled() && !g_bench.configured &&
          os::env("PS2_GS_SHADER").empty() && os::env("PS2_AUTO_SCALE") != "1") {
          WGPULimits limits = WGPU_LIMITS_INIT;
 @@ -5263,7 +5267,8 @@
