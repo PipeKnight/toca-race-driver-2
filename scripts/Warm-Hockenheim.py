@@ -3,6 +3,7 @@
 import argparse
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -19,12 +20,12 @@ def run_setup(command, work, env, log):
         stdout=output, stderr=subprocess.STDOUT, creationflags=subprocess.CREATE_NO_WINDOW,
     ) as process:
         try:
-            status = process.wait(timeout=240)
+            status = process.wait(timeout=600)  # a slow PC draws the race slowly
         except subprocess.TimeoutExpired:
             subprocess.run(
                 [str(Path(os.environ["SystemRoot"]) / "System32" / "taskkill.exe"),
                  "/PID", str(process.pid), "/T", "/F"],
-                stdout=output, stderr=subprocess.STDOUT,
+                stdin=subprocess.DEVNULL, stdout=output, stderr=subprocess.STDOUT,
                 creationflags=subprocess.CREATE_NO_WINDOW, check=False,
             )
             if process.poll() is None:
@@ -32,6 +33,35 @@ def run_setup(command, work, env, log):
             raise
         if status:
             raise subprocess.CalledProcessError(status, command[0])
+
+
+def still_loads(disc, compiler, runner, cache, names):
+    """Whether this runner takes the prepared libraries. A runner removes what a version with other generated code made, so it gets copies."""
+    stamp = runner.stat()
+    checked = f"{runner} {stamp.st_size} {stamp.st_mtime_ns}\n"
+    note = cache / ".easy-setup-loads"
+    try:
+        if note.read_text(encoding="utf-8") == checked:
+            return True
+    except (OSError, UnicodeError):
+        pass
+    with tempfile.TemporaryDirectory(prefix="loads-", dir=cache) as directory:
+        work = Path(directory)
+        (work / "vu").mkdir()
+        for name in names:
+            shutil.copyfile(cache / "vu" / name, work / "vu" / name)
+        env = {key: value for key, value in os.environ.items() if not key.upper().startswith(("PS2_", "SDL_")) or key.upper() == "PS2_DVD_READER"}
+        env.update(PS2_VU_LIVE=str(work / "vu"), PS2_VU_CXX=str(compiler), PS2_EE_LIVE="0", PS2_GS="soft", TEMP=directory, TMP=directory)
+        command = [str(runner), "--disc", str(disc), "--game-dir", directory, "--no-record", "--memcard", str(work / "scratch.ps2"), "--frames", "2"]
+        try:
+            subprocess.run(command, cwd=work, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                           check=True, timeout=120, creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0)
+        except (OSError, subprocess.SubprocessError):
+            return True  # No answer. The game itself tells more than this check could.
+        if not all((work / "vu" / name).is_file() for name in names):
+            return False
+    note.write_text(checked, encoding="utf-8")
+    return True
 
 
 def warm(args):
@@ -43,7 +73,8 @@ def warm(args):
         except UnicodeError:
             recorded = []
         if recorded and all(LIBRARY_NAME.fullmatch(name) and (vu / name).is_file() and (vu / name).stat().st_size > 0
-                            for name in recorded):
+                            for name in recorded) \
+                and still_loads(args.disc, args.compiler, args.runner, args.cache, recorded):
             return
         marker.unlink(missing_ok=True)
 

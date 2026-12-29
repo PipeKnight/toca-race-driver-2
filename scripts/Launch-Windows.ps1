@@ -68,7 +68,7 @@ function Install-Backend {
                 }
             }
         }
-        Initialize-VerifiedTools $toolchain (Join-Path $stagedSource 'scripts/portable.ps1') $LauncherAssembly
+        Initialize-VerifiedTools $toolchain (Join-Path $stagedSource 'scripts/portable.ps1') $LauncherAssembly -Progress:$SetupOnly
         $git = Join-Path $toolchain 'mingit\cmd\git.exe'
         foreach ($name in 'GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_COMMON_DIR') {
             [Environment]::SetEnvironmentVariable($name, $null, 'Process')
@@ -111,6 +111,15 @@ function(compiler_id_detection outvar lang)
     $env:PS2_PORT_DIRECT_ISO = '1'
     $jobLimit = if ($env:PS2_LOW_SPEC_PROFILE) { 2 } else { 8 }
     $env:PS2_JOBS = [Math]::Min($jobLimit, [Environment]::ProcessorCount)
+    if (!$env:PS2_LOW_SPEC_PROFILE) {
+        # Never more compilers than the memory can hold: 1 GB for each.
+        try {
+            $memory = (Get-WmiObject Win32_ComputerSystem -ErrorAction Stop).TotalPhysicalMemory
+            $env:PS2_JOBS = [Math]::Max(1, [Math]::Min([int]$env:PS2_JOBS, [int][Math]::Round($memory / 1GB)))
+        } catch { $env:PS2_JOBS = [Math]::Min(4, [int]$env:PS2_JOBS) }
+    }
+    $env:PS2_KEEP_DOWNLOADS = '1'
+    if ($SetupOnly) { $env:PS2_PROGRESS = '1' }
     $env:CC = (Join-Path $toolchain 'llvm-mingw\bin\clang.exe').Replace('\', '/')
     $env:CXX = $compiler.Replace('\', '/')
     $env:PS2_LIBCHDR_DIR = (Join-Path $backend $sources.Chd.Directory).Replace('\', '/')
@@ -178,19 +187,23 @@ try {
     $built = $false
     if (!(Test-Ready)) {
         if ($Direct) { throw 'This build is incomplete. Run once without --direct.' }
-        if ($SetupOnly) { Write-Output "progress 0.25 Recompiling $($identity.serial) $($identity.version)" }
+        if ($SetupOnly) { Write-Output "progress 0.15 Recompiling $($identity.serial) $($identity.version)" }
         Build-Runner $discPath $game
         $built = $true
         Write-Host 'Setup completed.'
     }
     & (Join-Path $toolchain 'python/python.exe') -B -I (Join-Path $PSScriptRoot 'Run-PreparedWindows.py') --stage-runtime $compiler $runner
     if ($LASTEXITCODE) { throw 'Could not stage the Windows runner dependencies. Run setup again.' }
+    $readyMessage = 'progress 1 Ready to play'
     if (($SetupOnly -or $built) -and $identity.serial -eq 'SLES-52638' -and
         $identity.version -eq '1.02' -and $identity.video -eq 'PAL') {
         $warmArgs = @('--disc', $discPath, '--runner', $runner, '--compiler', $compiler, '--cache', $runtimeCache)
         if ($SetupOnly) { $warmArgs += '--progress' }
         & (Join-Path $toolchain 'python\python.exe') -B -I (Join-Path $PSScriptRoot 'Warm-Hockenheim.py') @warmArgs
-        if ($LASTEXITCODE) { Write-Warning 'Hockenheimring warm-up failed. Live compilation remains available.' }
+        if ($LASTEXITCODE) {
+            Write-Warning 'Hockenheimring warm-up failed. Live compilation remains available.'
+            $readyMessage = 'progress 1 Setup complete. Cache preparation failed. First launch will compile during play.'
+        }
     }
     if (!$Direct) {
         # The graphics driver compiles the shaders now and not behind a black window. Its result never stops the setup.
@@ -204,7 +217,7 @@ try {
     $lock = $null
 
     [IO.File]::WriteAllText((Join-Path $DataDirectory 'disc-path.txt'), $discPath)
-    if ($SetupOnly) { Write-Output 'progress 1 Ready to play'; exit 0 }
+    if ($SetupOnly) { Write-Output $readyMessage; exit 0 }
 
     $runtimeTemp = Join-Path $DataDirectory 'temp'
     [void][IO.Directory]::CreateDirectory($runtimeTemp)
