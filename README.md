@@ -26,6 +26,23 @@ Setup builds the game once more after this update, so keep the disc image at han
 
 This is a desktop update. [Android v1.1.0](https://github.com/PipeKnight/toca-race-driver-2/releases/tag/v1.1.0) is unchanged.
 
+### Release v1.1.3
+
+Published on 29 December 2026 from `ace82a2`, built in [run 52523986603](https://github.com/PipeKnight/toca-race-driver-2/actions/runs/52523986603). The commits after it are not part of this version.
+
+Checked with the finished files and the European disc `SLES-52638`, on Linux with an NVIDIA card:
+
+- [x] Checksums, and the contents of the packages against the commit.
+- [x] The update from the published v1.1.2: memory card, keys and disc path stayed as they were, and a quick save from v1.1.2 still loads. The update from v1.1.0 works too.
+- [x] The whole setup, two starts, the preparation of the graphics card and a start with each of the 34 choices of the launcher settings.
+- [x] The last lap at Hockenheim that starts the career, against 20 cars, and the save after it: 104 of 104 pictures, the sound and the memory card are the same as in v1.1.2. The program only held the throttle and then left the race from the pause menu.
+- [x] A restart with this card: the game loads the profile and shows the saved progress. 40 of 40 pictures and the sound are the same too.
+- [x] The finished EXE under Wine: its disc check with the right disc and a wrong one, and the begin of the setup.
+- [ ] A race driven to its end.
+- [ ] The whole setup and the game on a real Windows PC, a Steam Deck and a Mac.
+- [ ] The discs `SLES-52637`, `SLES-52639`, `SLUS-21039` and `SLPM-66498`.
+- [ ] AMD and Intel graphics cards, real controllers and wheels.
+
 ## Changes in v1.1.2
 
 On Windows, if Direct3D 12 falls back to the older FXC shader compiler, startup now skips shaders for unused resolutions. The first manual switch to a different scale can take longer. Auto keeps its fast return to 1×. DXC, Vulkan and Metal keep their existing behavior.
