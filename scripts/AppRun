@@ -199,6 +199,12 @@ if [[ $serial == "$reference_serial" && $elf == "$reference_elf" && $layout == "
     fi
 fi
 serial=${serial,,}
+if ((save && !prepare)); then
+    # The running game holds this lock. A second game would get no memory card and could not save.
+    exec 8>>"$data/toca-$serial.ps2.lock"
+    flock -n 8 || die 3 'The game is already running. Close it before you start it again.'
+    exec 8>&-
+fi
 game="$game_prefix-$serial-$elf"
 runner="$backend/build/native-$game/ps2run"
 if [[ ! -x $runner || ! -f $runner.ready ]]; then

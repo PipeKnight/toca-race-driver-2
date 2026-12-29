@@ -208,6 +208,17 @@ def report_new_session(data, before, env):
         report_video(created.pop(), requested)
 
 
+def refuse_second_start(card):
+    """The running game holds a lock beside its memory card. A second game would get no card and could not save."""
+    try:
+        with open(f'{card}.lock', 'r+b'):  # a file that a crash left behind can be opened
+            pass
+    except FileNotFoundError:
+        pass
+    except PermissionError:
+        raise OSError('The game is already running. Close it before you start it again.') from None
+
+
 def start_runner(args, disc, compiler, runner, cache, identity):
     data = args.DataDirectory
     temp = data / 'temp'
@@ -219,6 +230,7 @@ def start_runner(args, disc, compiler, runner, cache, identity):
         command.append('--pal')
     if not args.NoSave:
         card = f"toca-{identity['serial'].lower()}.ps2"
+        refuse_second_start(data / card)
         command.extend(('--memcard', str(data / card)))
     if args.Replay:
         command.extend(('--replay', str(args.Replay)))
@@ -272,7 +284,11 @@ def main():
         if not backend.is_dir():
             raise OSError(PREPARE_FIRST)
 
-        with (setup / '.rd2-setup.lock').open('ab'):
+        try:
+            lock = (setup / '.rd2-setup.lock').open('ab')
+        except PermissionError:
+            raise OSError('Another instance is preparing the local build.') from None
+        with lock:
             if disc.suffix.lower() == '.chd':
                 reader = backend / 'build' / 'dvd-reader' / 'ps2dvdread.exe'
                 if not reader.is_file():
