@@ -1,5 +1,9 @@
 # TOCA Race Driver 2 PS2 recompilation
 
+## Changes in v1.1.2
+
+On Windows, if Direct3D 12 falls back to the older FXC shader compiler, startup now skips shaders for unused resolutions. The first manual switch to a different scale can take longer. Auto keeps its fast return to 1×. DXC, Vulkan and Metal keep their existing behavior.
+
 ## Changes in v1.1.1
 
 [Release files](https://github.com/PipeKnight/toca-race-driver-2/releases/tag/v1.1.1)
