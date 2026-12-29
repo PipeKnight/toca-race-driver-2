@@ -68,7 +68,7 @@ function Install-Backend {
                 }
             }
         }
-        Initialize-VerifiedTools $toolchain (Join-Path $stagedSource 'scripts/portable.ps1') $LauncherAssembly
+        Initialize-VerifiedTools $toolchain (Join-Path $stagedSource 'scripts/portable.ps1') $LauncherAssembly -Progress:$SetupOnly
         $git = Join-Path $toolchain 'mingit\cmd\git.exe'
         foreach ($name in 'GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_COMMON_DIR') {
             [Environment]::SetEnvironmentVariable($name, $null, 'Process')
@@ -111,6 +111,15 @@ function(compiler_id_detection outvar lang)
     $env:PS2_PORT_DIRECT_ISO = '1'
     $jobLimit = if ($env:PS2_LOW_SPEC_PROFILE) { 2 } else { 8 }
     $env:PS2_JOBS = [Math]::Min($jobLimit, [Environment]::ProcessorCount)
+    if (!$env:PS2_LOW_SPEC_PROFILE) {
+        # Never more compilers than the memory can hold: 1 GB for each.
+        try {
+            $memory = (Get-WmiObject Win32_ComputerSystem -ErrorAction Stop).TotalPhysicalMemory
+            $env:PS2_JOBS = [Math]::Max(1, [Math]::Min([int]$env:PS2_JOBS, [int][Math]::Round($memory / 1GB)))
+        } catch { $env:PS2_JOBS = [Math]::Min(4, [int]$env:PS2_JOBS) }
+    }
+    $env:PS2_KEEP_DOWNLOADS = '1'
+    if ($SetupOnly) { $env:PS2_PROGRESS = '1' }
     $env:CC = (Join-Path $toolchain 'llvm-mingw\bin\clang.exe').Replace('\', '/')
     $env:CXX = $compiler.Replace('\', '/')
     $env:PS2_LIBCHDR_DIR = (Join-Path $backend $sources.Chd.Directory).Replace('\', '/')
@@ -178,7 +187,7 @@ try {
     $built = $false
     if (!(Test-Ready)) {
         if ($Direct) { throw 'This build is incomplete. Run once without --direct.' }
-        if ($SetupOnly) { Write-Output "progress 0.25 Recompiling $($identity.serial) $($identity.version)" }
+        if ($SetupOnly) { Write-Output "progress 0.15 Recompiling $($identity.serial) $($identity.version)" }
         Build-Runner $discPath $game
         $built = $true
         Write-Host 'Setup completed.'
