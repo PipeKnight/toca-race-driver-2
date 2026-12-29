@@ -284,3 +284,12 @@ The button layouts of controllers that SDL does not know come from the community
 ## Android
 
 The [Android version](https://github.com/PipeKnight/toca-race-driver-2/releases/tag/v1.1.0) is for 64-bit ARM phones with Android 9 or later and Vulkan, and takes only SLES-52638 v1.02. Version 1.1.0 passed its acceptance on 28 December 2026 on one phone, a Xiaomi 13 Ultra. Other phones are untested. [How it is built](android/README.md).
+
+### Android rendering
+
+The ARM64 build adapts PipeKnight's [ordered strip decoder, frame skipping and
+Vulkan worker](https://github.com/PipeKnight/wrc-rally-evolved/tree/53e68557389db0e2dc4a68f0dfbc9110dd4801ca/android)
+to the native ps2nr draw masks and queue. See [Android checks](android/README.md).
+The Android runtime also uses the reflection timing from PipeKnight's
+[TOCA 3 profile](https://github.com/PipeKnight/ps2nr/blob/4814ac0986bfa44f2387a50639f03c59c9d61b11/profiles/toca-race-driver-3.diff)
+with this game's save layout.

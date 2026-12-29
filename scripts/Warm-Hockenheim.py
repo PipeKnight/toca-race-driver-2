@@ -23,7 +23,7 @@ def run_setup(command, work, env, log):
         except subprocess.TimeoutExpired:
             subprocess.run(
                 [str(Path(os.environ["SystemRoot"]) / "System32" / "taskkill.exe"),
-                 "/PID", str(process.pid), "/T", "/F"],
+                 "/PID", str(process.pid), "/T", "/F"], stdin=subprocess.DEVNULL,
                 stdout=output, stderr=subprocess.STDOUT,
                 creationflags=subprocess.CREATE_NO_WINDOW, check=False,
             )
