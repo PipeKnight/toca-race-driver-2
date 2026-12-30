@@ -42,6 +42,8 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python -B -m unittest discover -s scripts -p 'test_second_start.py'
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -B -m unittest discover -s scripts -p 'test_marked_exe.py' -v
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python -B -m unittest discover -s scripts -p 'test_windows_end.py' -v
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           Invoke-WebRequest 'https://recomplauncher.com/schema/recomplauncher.json' -OutFile build/ci/schema.json
@@ -122,6 +124,11 @@ jobs:
               throw "The catalog ZIP contains a different $member."
             }
           }
+
+      - name: Set the game up with the finished EXE, marked as downloaded, and a made-up disc
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: python -B scripts/Check-FinishedExe.py build/ci/windows/RaceDriver2Recomp-Windows-x64.exe
 
       - name: Upload the verified Windows candidate
         if: runner.os == 'Windows' && github.event_name == 'workflow_dispatch'
