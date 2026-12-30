@@ -54,8 +54,15 @@ function Install-Backend {
         Add-Type -AssemblyName System.IO.Compression.FileSystem
         [IO.Compression.ZipFile]::ExtractToDirectory($archive, $stage)
         $stagedSource = Join-Path $stage $sources.Backend.Directory
-        & "$env:SystemRoot\System32\tar.exe" -xf $chdArchive -C $stagedSource
-        if ($LASTEXITCODE -ne 0) { throw 'Could not extract the pinned libchdr archive.' }
+        # tar.exe reads its arguments in the old code page and cannot open a folder with letters outside it. It runs inside the folder with a plain name.
+        $chdCopy = Join-Path $stagedSource $sources.Chd.File
+        Copy-Item -LiteralPath $chdArchive -Destination $chdCopy
+        Push-Location -LiteralPath $stagedSource
+        try {
+            & "$env:SystemRoot\System32\tar.exe" -xf $sources.Chd.File
+            if ($LASTEXITCODE -ne 0) { throw 'Could not extract the pinned libchdr archive.' }
+        } finally { Pop-Location }
+        Remove-Item -LiteralPath $chdCopy -Force
         $seedDirectory = Join-Path $setup 'downloads'
         if (Test-Path -LiteralPath $seedDirectory -PathType Container) {
             # The upstream fetchers validate preseeded archives against their pinned hashes.
