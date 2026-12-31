@@ -39,7 +39,7 @@ function Initialize-VerifiedTools {
     $progressTitle = ''
     function Say([string]$text) {
         if ($text -match '^@app download (\d+) (\d+)$') {
-            if ($sinceLine.ElapsedMilliseconds -lt 5000) { return }
+            if ($sinceLine.ElapsedMilliseconds -lt 5000 -or [double]$Matches[2] -lt 5MB) { return }
             $text = '  {0:0} of {1:0} MB' -f ([double]$Matches[1] / 1MB), ([double]$Matches[2] / 1MB)
             $sinceLine.Reset()
             $sinceLine.Start()
