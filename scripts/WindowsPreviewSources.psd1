@@ -102,6 +102,7 @@
         'ps2-native-recomp-zzzzzzzzz-3-mip-addresses.patch'
         'ps2-native-recomp-zzzzzzzzz-4-display-settings.patch'
         'ps2-native-recomp-zzzzzzzzz-5-brackets.patch'
+        'ps2-native-recomp-zzzzzzzzz-7-compilers-end.patch'
     )
     DependencyArchives = @(
         'busybox-w64u-FRP-6075-g169694ebd.exe'
