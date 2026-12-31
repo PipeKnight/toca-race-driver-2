@@ -32,6 +32,23 @@ Setup does not build the game again after an update from v1.1.3. Your memory car
 
 This is a desktop update. [Android v1.1.0](https://github.com/PipeKnight/toca-race-driver-2/releases/tag/v1.1.0) is unchanged.
 
+### Release v1.1.4
+
+Published on 31 December 2026 from `521ff72`, built in [run 52691122151](https://github.com/PipeKnight/toca-race-driver-2/actions/runs/52691122151). The commits after it are not part of this version.
+
+Checked with the finished files and the European disc `SLES-52638`, on Linux with an NVIDIA card:
+
+- [x] Checksums, and the contents of all packages against the commit.
+- [x] The whole setup into an empty folder, and two starts.
+- [x] The update from v1.1.3: it does not build the game again. Memory card and keys stayed as they were, a quick save from v1.1.3 still loads, and 6 of 6 pictures are the same as in v1.1.3.
+- [x] A second start while the game runs: it is refused, the first game goes on and its memory card stays as it was.
+- [x] The finished EXE under Wine: its version, its disc check with the right disc and a wrong one, and the begin of the setup. A stand-in took the place of the game.
+- [x] The finished EXE on Windows on GitHub, in a folder with letters like ł and ж and with a made-up disc: the setup gets as far as the compiler, with `--prepare` and by double-click.
+- [ ] A race, the sound, the choices of the launcher settings and the preparation of the graphics card. They were checked in v1.1.3, and the game is the same.
+- [ ] The whole setup and the game on a real Windows PC, a Steam Deck and a Mac.
+- [ ] The discs `SLES-52637`, `SLES-52639`, `SLUS-21039` and `SLPM-66498`.
+- [ ] AMD and Intel graphics cards, real controllers and wheels.
+
 ## Changes in v1.1.3
 
 [Release files](https://github.com/PipeKnight/toca-race-driver-2/releases/tag/v1.1.3)
