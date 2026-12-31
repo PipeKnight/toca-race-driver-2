@@ -99,6 +99,7 @@
         'ps2-native-recomp-zzzzzzzz-4-runtime-progress.patch'
         'ps2-native-recomp-zzzzzzzz-5-sound-driver.patch'
         'ps2-native-recomp-zzzzzzzz-6-silent-clock.patch'
+        'ps2-native-recomp-zzzzzzzzz-3-mip-addresses.patch'
     )
     DependencyArchives = @(
         'busybox-w64u-FRP-6075-g169694ebd.exe'
