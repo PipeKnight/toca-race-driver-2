@@ -107,7 +107,7 @@ def main():
         return disc(args.disc_only)
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     # Letters of several languages: no code page of Windows has them all, as in a user's name on a Windows of another language.
-    work = args.work or Path(tempfile.mkdtemp(prefix="finished exe José Ł Ж "))
+    work = args.work or Path(tempfile.mkdtemp(prefix="finished exe [2] José Ł Ж "))
     work.mkdir(parents=True, exist_ok=True)
     logs, image, faults = work / "logs", work / "made-up disc.iso", []
     logs.mkdir(exist_ok=True)
