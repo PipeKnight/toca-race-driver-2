@@ -106,7 +106,8 @@
         'ps2-native-recomp-zzzzzzzzzz-1-slow-second-parts.patch'
         'ps2-native-recomp-zzzzzzzzzz-3-vu1-prepare-programs.patch'
         'ps2-native-recomp-zzzzzzzzzz-4-vu-progress.patch'
-        'ps2-native-recomp-zzzzzzzzzz-5-cd-chd.patch'
+        'ps2-native-recomp-zzzzzzzzzz-5-cd-chd.patch',
+        'ps2-native-recomp-zzzzzzzzzz-6-auto-compiling.patch'
     )
     DependencyArchives = @(
         'busybox-w64u-FRP-6075-g169694ebd.exe'
