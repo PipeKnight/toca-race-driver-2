@@ -24,8 +24,10 @@ class CacheTest(unittest.TestCase):
             filename = "12345678-unit.dll"
             marker.write_text(filename, encoding="ascii")
             (vu / filename).touch()
+            runner = root / "ps2run.exe"
+            runner.write_bytes(b"program")
             with patch.dict(os.environ, PS2_GPU_BACKEND="vulkan"):
-                args = SimpleNamespace(cache=root, runner="runner", disc="disc", compiler="cc", progress=False)
+                args = SimpleNamespace(cache=root, runner=runner, disc="disc", compiler="cc", progress=False)
                 with patch.object(stage, "run_setup", side_effect=OSError("test failure")) as start:
                     with self.assertRaises(OSError):
                         stage.warm(args)

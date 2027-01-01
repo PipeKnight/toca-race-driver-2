@@ -78,6 +78,16 @@ def warm(args):
             return
         marker.unlink(missing_ok=True)
 
+    # One attempt that failed or was cut off must not hold up every start of the game. Only a new setup or another runner tries again.
+    stamp = args.runner.stat()
+    attempt = f"{args.runner} {stamp.st_size} {stamp.st_mtime_ns}"
+    tried = args.cache / ".hockenheim-tried"
+    if not args.progress and tried.is_file() and tried.read_text(encoding="utf-8", errors="replace") == attempt:
+        print("The opening was not prepared completely last time. The game compiles the rest while it runs. A new setup tries again.", flush=True)
+        return
+    args.cache.mkdir(parents=True, exist_ok=True)
+    tried.write_text(attempt, encoding="utf-8")
+
     if args.progress:
         print("progress 0.90 Preparing Hockenheimring VU1 code", flush=True)
     args.cache.mkdir(parents=True, exist_ok=True)
@@ -119,6 +129,7 @@ def warm(args):
         complete = work / marker.name
         complete.write_text("".join(f"{file.name}\n" for file in libraries), encoding="ascii")
         complete.replace(marker)
+        tried.unlink(missing_ok=True)
 
 
 def main():

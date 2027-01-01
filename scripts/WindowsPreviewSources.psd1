@@ -99,6 +99,15 @@
         'ps2-native-recomp-zzzzzzzz-4-runtime-progress.patch'
         'ps2-native-recomp-zzzzzzzz-5-sound-driver.patch'
         'ps2-native-recomp-zzzzzzzz-6-silent-clock.patch'
+        'ps2-native-recomp-zzzzzzzzz-3-mip-addresses.patch'
+        'ps2-native-recomp-zzzzzzzzz-4-display-settings.patch'
+        'ps2-native-recomp-zzzzzzzzz-5-brackets.patch'
+        'ps2-native-recomp-zzzzzzzzz-7-compilers-end.patch'
+        'ps2-native-recomp-zzzzzzzzzz-1-slow-second-parts.patch'
+        'ps2-native-recomp-zzzzzzzzzz-3-vu1-prepare-programs.patch'
+        'ps2-native-recomp-zzzzzzzzzz-4-vu-progress.patch'
+        'ps2-native-recomp-zzzzzzzzzz-5-cd-chd.patch',
+        'ps2-native-recomp-zzzzzzzzzz-6-auto-compiling.patch'
     )
     DependencyArchives = @(
         'busybox-w64u-FRP-6075-g169694ebd.exe'

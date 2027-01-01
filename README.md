@@ -1,6 +1,58 @@
 # TOCA Race Driver 2 PS2 recompilation
 
+## Changes in v1.1.5
+
+[Release files](https://github.com/PipeKnight/toca-race-driver-2/releases/tag/v1.1.5)
+
+**More CHD images work.** Setup refused disc images that chdman's `createcd` had made, with a message about 2048-byte sectors. It reads them now, as well as those made with `createdvd`. Any other CHD gets a message that says what it is and what to do.
+
+**No more compiling while you drive.** The game moves its graphics work through many small programs. Until now many of them were compiled only when the game first needed them, often in the middle of a race. Setup now finds them on your disc and compiles them beforehand. That takes a few minutes more. If setup cannot prepare every program, it says so and goes on, and the game compiles the rest while you play.
+
+**A failed preparation no longer holds up every start.** If the step that plays the start of the game unseen failed or was interrupted, the game tried it again before every start, for up to 20 minutes. Now it starts at once and compiles the rest while you play. Running the setup again repeats the step. Starts from RecompLauncher were not affected.
+
+**Auto keeps its higher resolution through the first minutes.** While programs are being compiled, the game is slow for another reason than the graphics card. **Auto (2x to 1x)** took that for a slow card, went down to 1x and stayed there until you closed the game. Such moments no longer count.
+
+**The log says what a slow second was spent on.** If the game still stutters, please send the log from the `logs` folder. It names the disc, the graphics card, the compiler or the processor for each slow second.
+
+**Display settings in the game.** Press **F1** and choose **Display settings**: full screen, window size, VSync, less input lag and a line with the speed. Your choice is kept in `keys.ini`. A choice in RecompLauncher or on the command line wins, and its line in the menu is then locked. Less input lag needs a computer with some speed to spare.
+
+**On Windows, setup says how far a download is.** It shows the megabytes every five seconds, names the check of the build tools and says at the start how long the first setup usually takes. A slow connection looked like a program that hangs.
+
+**On Linux, setup works in folders with square brackets,** such as `Games [PS2]`. It also deletes the old build tools once the new ones are in place. They used to stay, about 1.5 GB each time setup had to install them again.
+
+**On Linux and macOS, closing the game now ends its compilers too.** The game translates some code while you play. If you closed it at such a moment, the compilers went on for a while and slowed down the computer.
+
+Setup builds the game once more after this update, so keep the disc image at hand. Your memory card, keys and settings stay.
+
+This is a desktop update. [Android v1.1.0](https://github.com/PipeKnight/toca-race-driver-2/releases/tag/v1.1.0) is unchanged.
+
+### Release v1.1.5
+
+Published on 1 January 2027 from `8194010`, built in [run 53146233124](https://github.com/PipeKnight/toca-race-driver-2/actions/runs/53146233124). The commits after it are not part of this version.
+
+Checked with the finished files and the European disc `SLES-52638`, on Linux with an NVIDIA card (RTX 4000 SFF Ada):
+
+- [x] Checksums, and the contents of the Linux and macOS packages and of the EXE against the commit.
+- [x] Setup from an empty folder: 352 vector programs, no place left out. The update from the public v1.1.4: memory card and keys stayed as they were, and two starts after it.
+- [x] The recorded race and a restart with the saved card: all 144 compared pictures and the whole sound are identical to v1.1.4.
+- [x] Disc images made with chdman's `createcd`, of the European and the American disc: they are read like the ISO, every byte of the whole disc, and the disc check names the same edition.
+- [x] Auto, in TOCA Race Driver 3 with the same change: from a cold start it stayed at 2x until the compiling was over, where the old version went down to 1x at once.
+- [x] The same race with the new search for graphics programs: 2 were left to compile on the way.
+- [x] The sound of another scripted drive, twice with each version on the graphics card: all four are the same byte for byte.
+- [x] All 34 choices of the launcher settings on the graphics card, a quick save from v1.1.4, the preparation of the graphics card, and a second start while the game runs: it is refused, and the first game goes on.
+- [x] F1 with real keys, the controller and wheel tests, and closing the game while it compiles: gone after 0.5 seconds on the graphics card, all compilers ended.
+- [x] The finished EXE under Wine: its version, its disc check with the right disc and a wrong one, and the begin of the setup. A stand-in took the place of the game.
+- [ ] Preparing 10 more graphics programs, which belong to the network menus. The game compiles them there as before.
+- [ ] A whole setup from a `createcd` image.
+- [ ] The discs `SLES-52637`, `SLES-52639`, `SLUS-21039` and `SLPM-66498` with this version.
+- [ ] A race driven to its end.
+- [ ] Why the sound of that drive once differed between the two versions with processor drawing on a very busy computer. In TOCA Race Driver 3 it differs there between two runs of the same version too.
+- [ ] The whole setup and the game on a real Windows PC, a Steam Deck and a Mac.
+- [ ] AMD and Intel graphics cards, real controllers and wheels.
+
 ## Changes in v1.1.4
+
+[Release files](https://github.com/PipeKnight/toca-race-driver-2/releases/tag/v1.1.4)
 
 **Setup works with an EXE from the browser.** Windows marks files that a browser saved. With such an EXE the setup stopped at the build tools with a message about a "network location". This affected v1.0.21 to v1.1.3. It works now, and you do not need to unblock the file.
 
@@ -15,6 +67,23 @@
 Setup does not build the game again after an update from v1.1.3. Your memory card, keys and settings stay.
 
 This is a desktop update. [Android v1.1.0](https://github.com/PipeKnight/toca-race-driver-2/releases/tag/v1.1.0) is unchanged.
+
+### Release v1.1.4
+
+Published on 31 December 2026 from `521ff72`, built in [run 52691122151](https://github.com/PipeKnight/toca-race-driver-2/actions/runs/52691122151). The commits after it are not part of this version.
+
+Checked with the finished files and the European disc `SLES-52638`, on Linux with an NVIDIA card:
+
+- [x] Checksums, and the contents of all packages against the commit.
+- [x] The whole setup into an empty folder, and two starts.
+- [x] The update from v1.1.3: it does not build the game again. Memory card and keys stayed as they were, a quick save from v1.1.3 still loads, and 6 of 6 pictures are the same as in v1.1.3.
+- [x] A second start while the game runs: it is refused, the first game goes on and its memory card stays as it was.
+- [x] The finished EXE under Wine: its version, its disc check with the right disc and a wrong one, and the begin of the setup. A stand-in took the place of the game.
+- [x] The finished EXE on Windows on GitHub, in a folder with letters like ł and ж and with a made-up disc: the setup gets as far as the compiler, with `--prepare` and by double-click.
+- [ ] A race, the sound, the choices of the launcher settings and the preparation of the graphics card. They were checked in v1.1.3, and the game is the same.
+- [ ] The whole setup and the game on a real Windows PC, a Steam Deck and a Mac.
+- [ ] The discs `SLES-52637`, `SLES-52639`, `SLUS-21039` and `SLPM-66498`.
+- [ ] AMD and Intel graphics cards, real controllers and wheels.
 
 ## Changes in v1.1.3
 
@@ -337,3 +406,5 @@ The button layouts of controllers that SDL does not know come from the community
 ## Android
 
 The [Android version](https://github.com/PipeKnight/toca-race-driver-2/releases/tag/v1.1.0) is for 64-bit ARM phones with Android 9 or later and Vulkan, and takes only SLES-52638 v1.02. Version 1.1.0 passed its acceptance on 28 December 2026 on one phone, a Xiaomi 13 Ultra. Other phones are untested. [How it is built](android/README.md).
+
+How the console finds the smaller levels of a texture (`mip-addresses`) was measured by TellowKrinkle, F0bes and refractionpcsx2 in [a PCSX2 discussion](https://github.com/PCSX2/pcsx2/discussions/5604). The patch follows their findings and contains no code from PCSX2.
