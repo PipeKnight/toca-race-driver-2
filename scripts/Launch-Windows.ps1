@@ -222,6 +222,10 @@ try {
         }
     }
     if (!$Direct) {
+        # All vector programs of this disc, so that none is compiled while driving. The game compiles what is missing, so this never stops the setup.
+        $programOptions = @('--disc', $discPath, '--runner', $runner, '--compiler', $compiler, '--cache', $runtimeCache)
+        if ($SetupOnly) { $programOptions += '--progress' }
+        & (Join-Path $toolchain 'python\python.exe') -B -I (Join-Path $PSScriptRoot 'Warm-Programs.py') @programOptions
         # The graphics driver compiles the shaders now and not behind a black window. Its result never stops the setup.
         $cardArgs = @('--disc', $discPath, '--runner', $runner, '--compiler', $compiler, '--cache', $runtimeCache,
             '--revision', $patchHash, '--video', $identity.video)
